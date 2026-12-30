@@ -149,4 +149,4 @@ dotnet publish ChaosBoostTweaker.csproj -c Release -r win-x64 --self-contained t
 
 - **Geliştirici:** [QT-DelayLess](https://github.com/QT-DelayLess)
 - **Katkı:** Hata bildirimi, güvenlik önerileri ve pull request'ler için [Issues](https://github.com/QT-DelayLess/ChaosBoost-Tweaker/issues) sayfasını kullanabilirsiniz. Pull request'ler `windows-latest` üzerinde `/warnaserror` ile otomatik derlenir.
-- **Lisans:** Bu depoda şu anda bir `LICENSE` dosyası bulunmamaktadır. Depo sahibi bir lisans ekleyene kadar standart varsayılan telif koşulları geçerlidir.
+- **Lisans:** [MIT Lisansı](LICENSE) altında lisanslanmıştır.

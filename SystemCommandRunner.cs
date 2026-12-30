@@ -2,6 +2,7 @@ using Microsoft.Win32;
 using System;
 using System.ComponentModel;
 using System.Diagnostics;
+using System.Globalization;
 using System.Linq;
 using System.Text;
 using System.Text.RegularExpressions;
@@ -38,6 +39,21 @@ namespace ChaosBoostTweaker
         private const int ErrorCancelled = 1223;
         private const int ExitRebootRequired = 3010;
         private const int WingetAlreadyInstalledExitCode = -1978335189; // 0x8A15002B
+        private static readonly Encoding OemEncoding = ResolveOemEncoding();
+
+        private static Encoding ResolveOemEncoding()
+        {
+            try
+            {
+                Encoding.RegisterProvider(CodePagesEncodingProvider.Instance);
+                return Encoding.GetEncoding(CultureInfo.CurrentCulture.TextInfo.OEMCodePage);
+            }
+            catch (Exception ex)
+            {
+                AppLogger.Warn($"OEM kod sayfası yüklenemedi, UTF-8 kullanılacak: {ex.Message}");
+                return Encoding.UTF8;
+            }
+        }
 
         [GeneratedRegex("^[A-Za-z0-9._+-]+$")]
         private static partial Regex ValidPackageIdRegex();
@@ -46,9 +62,11 @@ namespace ChaosBoostTweaker
             string fileName,
             string arguments,
             int[]? acceptedExitCodes = null,
+            Encoding? outputEncoding = null,
             CancellationToken ct = default)
         {
             acceptedExitCodes ??= new[] { 0 };
+            Encoding encoding = outputEncoding ?? OemEncoding;
 
             try
             {
@@ -61,8 +79,8 @@ namespace ChaosBoostTweaker
                         WindowStyle = ProcessWindowStyle.Hidden,
                         RedirectStandardOutput = true,
                         RedirectStandardError = true,
-                        StandardOutputEncoding = Encoding.UTF8,
-                        StandardErrorEncoding = Encoding.UTF8
+                        StandardOutputEncoding = encoding,
+                        StandardErrorEncoding = encoding
                     }
                 };
 
@@ -104,15 +122,20 @@ namespace ChaosBoostTweaker
 
         public static Task<CommandResult> RunPowerShellAsync(string script, CancellationToken ct = default)
         {
-            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(script));
+            string wrappedScript =
+                "[Console]::OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                "$OutputEncoding = [System.Text.Encoding]::UTF8; " +
+                script;
+            string encoded = Convert.ToBase64String(Encoding.Unicode.GetBytes(wrappedScript));
             return RunProcessAsync(
                 "powershell.exe",
                 $"-NoProfile -NonInteractive -ExecutionPolicy Bypass -EncodedCommand {encoded}",
+                outputEncoding: Encoding.UTF8,
                 ct: ct);
         }
 
         public static Task<CommandResult> RunDismAsync(string arguments, CancellationToken ct = default) =>
-            RunProcessAsync("dism.exe", arguments, new[] { 0, ExitRebootRequired }, ct);
+            RunProcessAsync("dism.exe", arguments, new[] { 0, ExitRebootRequired }, ct: ct);
 
         public static async Task<WingetResult> RunWingetInstallAsync(string packageId, CancellationToken ct = default)
         {
@@ -205,10 +228,10 @@ namespace ChaosBoostTweaker
                 return false;
 
             if (stopService)
-                await RunProcessAsync("sc.exe", $"stop \"{serviceName}\"", new[] { 0, 1062 }, ct);
+                await RunProcessAsync("sc.exe", $"stop \"{serviceName}\"", new[] { 0, 1062 }, ct: ct);
 
             if (startService)
-                await RunProcessAsync("sc.exe", $"start \"{serviceName}\"", new[] { 0, 1056 }, ct);
+                await RunProcessAsync("sc.exe", $"start \"{serviceName}\"", new[] { 0, 1056 }, ct: ct);
 
             return true;
         }
