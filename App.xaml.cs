@@ -13,15 +13,16 @@ namespace ChaosBoostTweaker
         {
             DispatcherUnhandledException += OnDispatcherUnhandledException;
             AppDomain.CurrentDomain.UnhandledException += OnCurrentDomainUnhandledException;
+            LocalizationManager.Initialize();
             base.OnStartup(e);
         }
 
         private static void OnDispatcherUnhandledException(object sender, DispatcherUnhandledExceptionEventArgs e)
         {
-            AppLogger.Error("Yakalanmamış UI hatası.", e.Exception);
+            AppLogger.Error("Unhandled UI exception.", e.Exception);
             MessageBox.Show(
-                $"Beklenmeyen bir hata oluştu:\n{e.Exception.Message}\n\nAyrıntılar günlük dosyasına yazıldı:\n{AppLogger.ActiveLogPath}",
-                "ChaosBoost Tweaker - Hata",
+                LocalizationManager.Format("Dialog_UnhandledError_Body", e.Exception.Message, AppLogger.ActiveLogPath),
+                LocalizationManager.Get("Dialog_UnhandledError_Title"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Error);
             e.Handled = true;
@@ -30,9 +31,9 @@ namespace ChaosBoostTweaker
         private static void OnCurrentDomainUnhandledException(object sender, UnhandledExceptionEventArgs e)
         {
             if (e.ExceptionObject is Exception ex)
-                AppLogger.Error($"Yakalanmamış uygulama hatası (Terminating={e.IsTerminating}).", ex);
+                AppLogger.Error($"Unhandled application exception (Terminating={e.IsTerminating}).", ex);
             else
-                AppLogger.Error($"Yakalanmamış uygulama hatası (Terminating={e.IsTerminating}): {e.ExceptionObject}");
+                AppLogger.Error($"Unhandled application exception (Terminating={e.IsTerminating}): {e.ExceptionObject}");
         }
     }
 }

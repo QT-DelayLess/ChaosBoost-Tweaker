@@ -1,0 +1,436 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+
+    <!-- Window & Sidebar -->
+    <sys:String x:Key="App_Title">ChaosBoost Tweaker</sys:String>
+    <sys:String x:Key="Sidebar_Subtitle">SYSTEM MANAGER</sys:String>
+    <sys:String x:Key="Nav_QuickTweaks">⚙ Quick Tweaks</sys:String>
+    <sys:String x:Key="Nav_Performance">⚡ Performance &amp; Net</sys:String>
+    <sys:String x:Key="Nav_Armory">📦 Armory</sys:String>
+    <sys:String x:Key="Nav_LTSC">🛠 LTSC Modules</sys:String>
+    <sys:String x:Key="Sidebar_LogsBackups">📂 Logs &amp; Backups</sys:String>
+    <sys:String x:Key="Sidebar_LogsBackups_Tip">Opens the folder containing ChaosBoost_Log.txt, TweakBackups.json, and settings.json.</sys:String>
+    <sys:String x:Key="Lang_Switcher_Tip">Switch interface language dynamically (saved to settings.json).</sys:String>
+
+    <!-- Common Buttons -->
+    <sys:String x:Key="Btn_Create">CREATE</sys:String>
+    <sys:String x:Key="Btn_Apply">APPLY</sys:String>
+    <sys:String x:Key="Btn_Undo">UNDO</sys:String>
+    <sys:String x:Key="Btn_Enable">ENABLE</sys:String>
+    <sys:String x:Key="Btn_Install">INSTALL</sys:String>
+    <sys:String x:Key="Btn_Remove">REMOVE</sys:String>
+    <sys:String x:Key="Btn_Delete">DELETE</sys:String>
+    <sys:String x:Key="Btn_Info">INFO</sys:String>
+    <sys:String x:Key="Btn_OpenInStore">STORE</sys:String>
+    <sys:String x:Key="Btn_InstallAndOpen">INSTALL &amp; OPEN</sys:String>
+    <sys:String x:Key="Btn_DownloadAndInstall">GET &amp; INSTALL</sys:String>
+    <sys:String x:Key="Btn_InstallEssentialPack">INSTALL ESSENTIAL PACK</sys:String>
+    <sys:String x:Key="Btn_RestartExplorer">♻ Restart Explorer (Apply Visual Changes)</sys:String>
+
+    <!-- Status Ready -->
+    <sys:String x:Key="Status_Ready">System ready. Select an action.</sys:String>
+
+    <!-- Panel 1: Quick Tweaks -->
+    <sys:String x:Key="Quick_Title">System Optimization</sys:String>
+    <sys:String x:Key="Quick_Subtitle">Manage Windows services, privacy preferences, and system policies.</sys:String>
+    <sys:String x:Key="Quick_Banner">Reversible tweaks automatically back up their prior state to TweakBackups.json before applying. Create a System Restore Point before running actions marked Restore-Point / Manual.</sys:String>
+
+    <sys:String x:Key="Quick_RestorePoint">Create System Restore Point</sys:String>
+    <sys:String x:Key="Quick_RestorePoint_Tip">Creates a restore point if System Protection is enabled. Does not replace personal file backups.</sys:String>
+
+    <sys:String x:Key="Quick_Telemetry">Disable Windows Telemetry &amp; Data Collection</sys:String>
+    <sys:String x:Key="Quick_Telemetry_Tip">Reversible in-app (JSON backup). Sets AllowTelemetry policy to 0 and disables the DiagTrack service.</sys:String>
+
+    <sys:String x:Key="Quick_Bing">Disable Start Menu Bing Search</sys:String>
+    <sys:String x:Key="Quick_Bing_Tip">Reversible in-app (JSON backup). Restricts web search suggestions in the Start menu.</sys:String>
+
+    <sys:String x:Key="Quick_Cortana">Disable Cortana Policy</sys:String>
+    <sys:String x:Key="Quick_Cortana_Tip">Reversible in-app (JSON backup). Configures the AllowCortana policy; support varies by Windows build.</sys:String>
+
+    <sys:String x:Key="Quick_AdId">Disable Advertising ID (Ad ID)</sys:String>
+    <sys:String x:Key="Quick_AdId_Tip">Reversible in-app (JSON backup). Disables personalized advertising ID tracking.</sys:String>
+
+    <sys:String x:Key="Quick_WER">Disable Windows Error Reporting (WER)</sys:String>
+    <sys:String x:Key="Quick_WER_Tip">Reversible in-app (JSON backup). Disables the Windows Error Reporting policy.</sys:String>
+
+    <sys:String x:Key="Quick_Location">Disable Windows Location Policy</sys:String>
+    <sys:String x:Key="Quick_Location_Tip">Reversible in-app (JSON backup). Changes the system-wide location access policy.</sys:String>
+
+    <sys:String x:Key="Quick_Update">Disable Windows Update Service (Risky)</sys:String>
+    <sys:String x:Key="Quick_Update_Tip">Reversible in-app (JSON backup). Disables automatic update policy and stops wuauserv; security patches may be delayed.</sys:String>
+
+    <sys:String x:Key="Quick_ClassicNotepad">About Classic Notepad (Info Only)</sys:String>
+    <sys:String x:Key="Quick_ClassicNotepad_Tip">Makes no system changes. Explains safe alternatives instead of risky IFEO/uninstall hacks.</sys:String>
+
+    <sys:String x:Key="Quick_RemoveEdge">Uninstall Microsoft Edge (Restore-Point / Manual)</sys:String>
+    <sys:String x:Key="Quick_RemoveEdge_Tip">No in-app Undo. May affect WebView2 and Windows features; success depends on build and regional policies.</sys:String>
+
+    <!-- Panel 2: Performance & Network -->
+    <sys:String x:Key="Perf_Title">Performance &amp; Network</sys:String>
+    <sys:String x:Key="Perf_Subtitle">Manage power plans, gaming preferences, and network settings.</sys:String>
+    <sys:String x:Key="Perf_Banner">Tweaks with an UNDO button automatically back up their prior state to TweakBackups.json. SMBv1 and UWP removal require a System Restore Point or manual recovery.</sys:String>
+
+    <sys:String x:Key="Perf_Section_Hardware">HARDWARE &amp; GAMING</sys:String>
+    <sys:String x:Key="Perf_Section_Network">NETWORK &amp; SECURITY</sys:String>
+    <sys:String x:Key="Perf_Section_Appearance">APPEARANCE &amp; CLEANUP</sys:String>
+
+    <sys:String x:Key="Perf_UltimatePower">Enable Ultimate Performance Power Plan</sys:String>
+    <sys:String x:Key="Perf_UltimatePower_Tip">Reversible in-app (JSON backup). Saves the previously active power scheme GUID.</sys:String>
+
+    <sys:String x:Key="Perf_VBS">Disable VBS &amp; Memory Integrity (Risky)</sys:String>
+    <sys:String x:Key="Perf_VBS_Tip">Reversible in-app (JSON backup, reboot required). May affect WSL2, Hyper-V, Sandbox, and security features.</sys:String>
+
+    <sys:String x:Key="Perf_XboxDVR">Disable Xbox Game DVR &amp; Game Bar Capture</sys:String>
+    <sys:String x:Key="Perf_XboxDVR_Tip">Reversible in-app (JSON backup). Updates Game DVR registry and policy values.</sys:String>
+
+    <sys:String x:Key="Perf_Hibernate">Disable Hibernation &amp; Hybrid Sleep</sys:String>
+    <sys:String x:Key="Perf_Hibernate_Tip">Reversible in-app (JSON backup). Saves HibernateEnabled and toggles powercfg -h off/on.</sys:String>
+
+    <sys:String x:Key="Perf_MouseAccel">Disable Mouse Acceleration</sys:String>
+    <sys:String x:Key="Perf_MouseAccel_Tip">Reversible in-app (JSON backup). Saves and restores MouseSpeed and threshold REG_SZ values.</sys:String>
+
+    <sys:String x:Key="Perf_StickyKeys">Disable Sticky Keys &amp; Accessibility Shortcuts</sys:String>
+    <sys:String x:Key="Perf_StickyKeys_Tip">Reversible in-app (JSON backup). Saves and restores StickyKeys, Keyboard Response, and ToggleKeys flags.</sys:String>
+
+    <sys:String x:Key="Perf_FSO">Disable Fullscreen Optimizations (FSO)</sys:String>
+    <sys:String x:Key="Perf_FSO_Tip">Reversible in-app (JSON backup). Saves and restores GameConfigStore FSE behavior values.</sys:String>
+
+    <sys:String x:Key="Perf_SysMain">Disable SysMain (Superfetch) Service</sys:String>
+    <sys:String x:Key="Perf_SysMain_Tip">Reversible in-app (JSON backup). Saves the prior service start type and restores it on Undo.</sys:String>
+
+    <sys:String x:Key="Perf_NetThrottling">Disable Network Throttling Index</sys:String>
+    <sys:String x:Key="Perf_NetThrottling_Tip">Reversible in-app (JSON backup). Saves and restores NetworkThrottlingIndex.</sys:String>
+
+    <sys:String x:Key="Perf_DNS">Switch to Cloudflare DNS (1.1.1.1 / 1.0.0.1)</sys:String>
+    <sys:String x:Key="Perf_DNS_Tip">Reversible in-app (JSON backup). Captures prior static DNS or DHCP state per active adapter GUID.</sys:String>
+
+    <sys:String x:Key="Perf_SMBv1">Disable SMBv1 Protocol (Manual Recovery)</sys:String>
+    <sys:String x:Key="Perf_SMBv1_Tip">No in-app Undo. Disabled via DISM; re-enable through Turn Windows features on or off or a Restore Point.</sys:String>
+
+    <sys:String x:Key="Perf_Win11Menu">Windows 11 Classic Context Menu</sys:String>
+    <sys:String x:Key="Perf_Win11Menu_Tip">Reversible in-app (JSON backup). Restart Explorer after toggling.</sys:String>
+
+    <sys:String x:Key="Perf_ShowHidden">Show File Extensions &amp; Hidden Files</sys:String>
+    <sys:String x:Key="Perf_ShowHidden_Tip">Reversible in-app (JSON backup). Saves and restores Hidden and HideFileExt.</sys:String>
+
+    <sys:String x:Key="Perf_UwpBloat">Remove Selected Preinstalled UWP Apps (Restore-Point / Manual)</sys:String>
+    <sys:String x:Key="Perf_UwpBloat_Tip">No in-app Undo. Removes Bing, People, Solitaire, and Zune packages; reinstall via Microsoft Store if needed.</sys:String>
+
+    <!-- Panel 3: Armory -->
+    <sys:String x:Key="Armory_Title">App Armory</sys:String>
+    <sys:String x:Key="Armory_Subtitle">Install everyday apps via WinGet or fetch optional SHA-256 verified external tools.</sys:String>
+    <sys:String x:Key="Armory_QuickStart">QUICK START</sys:String>
+    <sys:String x:Key="Armory_QuickStart_Desc">Installs 7-Zip, Notepad++, Everything, and VLC sequentially via WinGet after confirmation.</sys:String>
+
+    <sys:String x:Key="Armory_Section_Runtimes">RUNTIME COMPONENTS</sys:String>
+    <sys:String x:Key="Armory_Section_Archive">ARCHIVE &amp; COMPRESSION</sys:String>
+    <sys:String x:Key="Armory_Section_Utilities">LIGHTWEIGHT UTILITIES</sys:String>
+    <sys:String x:Key="Armory_Section_Media">MUSIC &amp; VIDEO</sys:String>
+    <sys:String x:Key="Armory_Section_Comms">COMMUNICATION &amp; INTERNET</sys:String>
+    <sys:String x:Key="Armory_Section_Dev">DEVELOPER &amp; WINDOWS TOOLS</sys:String>
+
+    <sys:String x:Key="Armory_VCRedist">Visual C++ Redistributable (x64 &amp; x86)</sys:String>
+    <sys:String x:Key="Armory_VCRedist_Tip">Installs Microsoft Visual C++ 2015+ runtime packages via WinGet.</sys:String>
+    <sys:String x:Key="Armory_DirectX">DirectX End-User Runtime</sys:String>
+    <sys:String x:Key="Armory_DirectX_Tip">Installs legacy DirectX runtime libraries required by older games.</sys:String>
+    <sys:String x:Key="Armory_WinRAR">WinRAR</sys:String>
+    <sys:String x:Key="Armory_WinRAR_Tip">Popular commercial archive manager. Trial/license terms apply.</sys:String>
+    <sys:String x:Key="Armory_7Zip">7-Zip (Open Source)</sys:String>
+    <sys:String x:Key="Armory_7Zip_Tip">Free and open-source archive manager.</sys:String>
+    <sys:String x:Key="Armory_NotepadPP">Notepad++</sys:String>
+    <sys:String x:Key="Armory_NotepadPP_Tip">Lightweight and capable text and code editor.</sys:String>
+    <sys:String x:Key="Armory_Everything">Everything</sys:String>
+    <sys:String x:Key="Armory_Everything_Tip">Instant desktop file search utility by filename indexing.</sys:String>
+    <sys:String x:Key="Armory_SumatraPDF">SumatraPDF</sys:String>
+    <sys:String x:Key="Armory_SumatraPDF_Tip">Fast, lightweight PDF and e-book viewer.</sys:String>
+    <sys:String x:Key="Armory_ShareX">ShareX</sys:String>
+    <sys:String x:Key="Armory_ShareX_Tip">Open-source screenshot capture and sharing tool.</sys:String>
+    <sys:String x:Key="Armory_ImageGlass">ImageGlass</sys:String>
+    <sys:String x:Key="Armory_ImageGlass_Tip">Lightweight open-source image viewer.</sys:String>
+    <sys:String x:Key="Armory_Spotify">Spotify</sys:String>
+    <sys:String x:Key="Armory_Spotify_Tip">Music and podcast streaming desktop client.</sys:String>
+    <sys:String x:Key="Armory_VLC">VLC Media Player</sys:String>
+    <sys:String x:Key="Armory_VLC_Tip">Open-source audio and video player.</sys:String>
+    <sys:String x:Key="Armory_Discord">Discord</sys:String>
+    <sys:String x:Key="Armory_Discord_Tip">Voice, video, and text communication platform.</sys:String>
+    <sys:String x:Key="Armory_Telegram">Telegram Desktop</sys:String>
+    <sys:String x:Key="Armory_Telegram_Tip">Cross-platform messaging desktop client.</sys:String>
+    <sys:String x:Key="Armory_qBittorrent">qBittorrent</sys:String>
+    <sys:String x:Key="Armory_qBittorrent_Tip">Open-source, ad-free BitTorrent client.</sys:String>
+    <sys:String x:Key="Armory_Git">Git for Windows</sys:String>
+    <sys:String x:Key="Armory_Git_Tip">Distributed version control system CLI tools.</sys:String>
+    <sys:String x:Key="Armory_VSCode">Visual Studio Code</sys:String>
+    <sys:String x:Key="Armory_VSCode_Tip">Lightweight extensible source code editor.</sys:String>
+    <sys:String x:Key="Armory_PowerToys">Microsoft PowerToys</sys:String>
+    <sys:String x:Key="Armory_PowerToys_Tip">Microsoft productivity utilities for Windows power users.</sys:String>
+
+    <sys:String x:Key="Armory_Section_External">OPTIONAL EXTERNAL TOOLS (SHA-256 VERIFIED)</sys:String>
+    <sys:String x:Key="Armory_External_Banner">These installers are completely optional and separate from core Windows tweaks. Each file is fetched from a pinned GitHub release and deleted without running if its SHA-256 digest does not match. Third-party tools are maintained by their respective authors.</sys:String>
+    <sys:String x:Key="Armory_SplitWire_Title">SplitWire-Turkey v1.5.7 (Third-Party • DPI Tool)</sys:String>
+    <sys:String x:Key="Armory_SplitWire_Desc">Author: cagritaskn • Launches after install; choose your DPI method inside SplitWire.</sys:String>
+    <sys:String x:Key="Armory_SplitWire_Tip">Downloads the pinned GitHub release with SHA-256 verification, runs silent install after confirmation, and attempts to launch it.</sys:String>
+    <sys:String x:Key="Armory_SoundVibe_Title">✦ SoundVibe v1.0 (Optional Companion Project)</sys:String>
+    <sys:String x:Key="Armory_SoundVibe_Desc">Author: QT-DelayLess • Frutiger Aero themed music player setup wizard.</sys:String>
+    <sys:String x:Key="Armory_SoundVibe_Tip">Downloads the pinned SoundVibe v1.0 setup with SHA-256 verification and launches the interactive setup wizard.</sys:String>
+
+    <!-- Panel 4: LTSC Modules -->
+    <sys:String x:Key="LTSC_Title">LTSC System Add-ons</sys:String>
+    <sys:String x:Key="LTSC_Subtitle">Add optional Windows components that may be absent on LTSC editions.</sys:String>
+    <sys:String x:Key="LTSC_Banner">Classic Photo Viewer is reversible in-app (JSON backup). Packages and features installed via WinGet, Store, or DISM are removed manually through Windows Settings or DISM.</sys:String>
+
+    <sys:String x:Key="LTSC_Xbox">Install Xbox Gaming Services (WinGet)</sys:String>
+    <sys:String x:Key="LTSC_Xbox_Tip">Installs Xbox and Game Services packages independently. Remove via Windows Settings.</sys:String>
+    <sys:String x:Key="LTSC_Store">Install Microsoft Store (wsreset -i)</sys:String>
+    <sys:String x:Key="LTSC_Store_Tip">Triggers Microsoft Store installation on supported Windows LTSC editions.</sys:String>
+    <sys:String x:Key="LTSC_ModernApps">Modern Windows Tools (Calculator &amp; Snipping Tool)</sys:String>
+    <sys:String x:Key="LTSC_ModernApps_Tip">Installs Calculator and Snipping Tool packages via WinGet.</sys:String>
+    <sys:String x:Key="LTSC_Codecs">HEVC / VP9 Media Extensions (WinGet)</sys:String>
+    <sys:String x:Key="LTSC_Codecs_Tip">Attempts to install HEVC and VP9 media extensions on supported systems.</sys:String>
+    <sys:String x:Key="LTSC_ClassicPhoto">Enable Classic Photo Viewer</sys:String>
+    <sys:String x:Key="LTSC_ClassicPhoto_Tip">Reversible in-app (JSON backup). Updates HKCR\jpegfile\shell\open\command association.</sys:String>
+    <sys:String x:Key="LTSC_DirectPlay">DirectPlay (Legacy Game Support • DISM)</sys:String>
+    <sys:String x:Key="LTSC_DirectPlay_Tip">Enables the optional DirectPlay feature via DISM. May require a reboot.</sys:String>
+    <sys:String x:Key="LTSC_Net35">.NET Framework 3.5 (DISM)</sys:String>
+    <sys:String x:Key="LTSC_Net35_Tip">Enables NetFx3 via DISM. Requires internet access or installation media.</sys:String>
+
+    <!-- Dialogs & Errors -->
+    <sys:String x:Key="Dialog_UnhandledError_Title">ChaosBoost Tweaker - Error</sys:String>
+    <sys:String x:Key="Dialog_UnhandledError_Body">An unexpected error occurred:&#x0a;{0}&#x0a;&#x0a;Details were written to:&#x0a;{1}</sys:String>
+
+    <sys:String x:Key="Dialog_Update_Title">Security Warning - Windows Update</sys:String>
+    <sys:String x:Key="Dialog_Update_Body">Disabling Windows Update affects security patches, drivers, Microsoft Store, and some installers. Use only temporarily. Continue?</sys:String>
+
+    <sys:String x:Key="Dialog_Notepad_Title">About Classic Notepad</sys:String>
+    <sys:String x:Key="Dialog_Notepad_Body">Windows 11 has no reliable built-in way to force-restore the legacy Notepad across all builds. Risky IFEO Debugger hacks are intentionally not used here. For a classic text editor, install Notepad++ from the Armory tab.</sys:String>
+
+    <sys:String x:Key="Dialog_Edge_Title">Microsoft Edge Removal Warning</sys:String>
+    <sys:String x:Key="Dialog_Edge_Body">Removing Microsoft Edge may break WebView2, sign-in dialogs, and certain Windows features. There is no in-app Undo; create a Restore Point first. Success depends on your Windows build and regional policies. Continue?</sys:String>
+
+    <sys:String x:Key="Dialog_VBS_Title">VM &amp; Security Warning</sys:String>
+    <sys:String x:Key="Dialog_VBS_Body">Disabling VBS and the hypervisor affects WSL2, Hyper-V, Windows Sandbox, VMs, and Memory Integrity. Security protections will be reduced and a reboot is required. Continue?</sys:String>
+
+    <sys:String x:Key="Dialog_DNS_Undo_Title">Undo DNS</sys:String>
+    <sys:String x:Key="Dialog_DNS_Undo_Body">No previous DNS backup was found. Reset active network adapters to automatic DNS (DHCP)?</sys:String>
+
+    <sys:String x:Key="Dialog_UWP_Title">Confirm UWP App Removal</sys:String>
+    <sys:String x:Key="Dialog_UWP_Body">Matching Bing, People, Solitaire, and Zune Appx packages will be removed for the current user. There is no in-app Undo; reinstall via Microsoft Store or use a Restore Point. Continue?</sys:String>
+
+    <sys:String x:Key="Dialog_EssentialPack_Title">ChaosBoost Tweaker - Essential Pack</sys:String>
+    <sys:String x:Key="Dialog_EssentialPack_Body">7-Zip, Notepad++, Everything, and VLC will be installed sequentially via WinGet. Continue?</sys:String>
+
+    <sys:String x:Key="Dialog_SplitWire_Title">Optional Third-Party Tool - SplitWire-Turkey</sys:String>
+    <sys:String x:Key="Dialog_SplitWire_Body">{0} v{1} ({2}) is an optional third-party tool maintained by {3}.&#x0a;&#x0a;The installer will be downloaded from the official GitHub release, verified with SHA-256, and installed silently. Any mismatch is deleted and never executed.&#x0a;&#x0a;This step does not enable any DPI mode automatically; choose your method inside SplitWire afterward. Continue?</sys:String>
+
+    <sys:String x:Key="Dialog_SoundVibe_Title">Optional Companion Tool - SoundVibe</sys:String>
+    <sys:String x:Key="Dialog_SoundVibe_Body">{0} v{1} ({2}) is an optional companion project by {3}.&#x0a;&#x0a;The installer will be downloaded from the official GitHub release, verified with SHA-256, and the setup wizard will open. Continue?</sys:String>
+
+    <!-- Status Messages -->
+    <sys:String x:Key="Status_DataFolderOpened">Data folder opened: {0}</sys:String>
+    <sys:String x:Key="Status_DataFolderFailed">Could not open data folder: {0}</sys:String>
+
+    <sys:String x:Key="Status_RestorePoint_Working">Creating system restore point...</sys:String>
+    <sys:String x:Key="Status_RestorePoint_Ok">System restore point created.</sys:String>
+    <sys:String x:Key="Status_RestorePoint_Fail">Could not create restore point (System Protection may be disabled; check log for details).</sys:String>
+
+    <sys:String x:Key="Status_Telemetry_Working">Applying telemetry policy and configuring DiagTrack...</sys:String>
+    <sys:String x:Key="Status_Telemetry_Ok">Telemetry policy applied and DiagTrack disabled (effect varies by Windows edition).</sys:String>
+    <sys:String x:Key="Status_Telemetry_Fail">Could not apply telemetry policy or configure DiagTrack.</sys:String>
+    <sys:String x:Key="Status_Telemetry_Undo_Working">Restoring telemetry settings...</sys:String>
+    <sys:String x:Key="Status_Telemetry_Undo_Ok">Telemetry and DiagTrack restored from backup.</sys:String>
+    <sys:String x:Key="Status_Telemetry_Undo_Partial">Telemetry rollback partially failed.</sys:String>
+    <sys:String x:Key="Status_Telemetry_Undo_FallbackOk">No backup found; telemetry policy removed and DiagTrack set to automatic.</sys:String>
+    <sys:String x:Key="Status_Telemetry_Undo_FallbackFail">Could not reset telemetry to defaults.</sys:String>
+
+    <sys:String x:Key="Status_Bing_Ok">Start menu Bing search settings disabled.</sys:String>
+    <sys:String x:Key="Status_Bing_Fail">Could not write one or more Bing search settings.</sys:String>
+    <sys:String x:Key="Status_Cortana_Ok">Cortana policy disabled.</sys:String>
+    <sys:String x:Key="Status_Cortana_Fail">Could not write Cortana policy.</sys:String>
+    <sys:String x:Key="Status_AdId_Ok">Advertising ID disabled.</sys:String>
+    <sys:String x:Key="Status_AdId_Fail">Could not write Advertising ID setting.</sys:String>
+    <sys:String x:Key="Status_WER_Ok">Windows Error Reporting (WER) disabled.</sys:String>
+    <sys:String x:Key="Status_WER_Fail">Could not write WER policy.</sys:String>
+    <sys:String x:Key="Status_Location_Ok">Windows location policy disabled.</sys:String>
+    <sys:String x:Key="Status_Location_Fail">Could not write location policy.</sys:String>
+
+    <sys:String x:Key="Status_Update_Working">Disabling Windows Update...</sys:String>
+    <sys:String x:Key="Status_Update_Ok">Windows Update disabled. Re-enable when finished.</sys:String>
+    <sys:String x:Key="Status_Update_Fail">Could not modify Windows Update policy or wuauserv.</sys:String>
+    <sys:String x:Key="Status_Update_Undo_Working">Restoring Windows Update...</sys:String>
+    <sys:String x:Key="Status_Update_Undo_Ok">Windows Update restored from backup.</sys:String>
+    <sys:String x:Key="Status_Update_Undo_Partial">Windows Update rollback partially failed.</sys:String>
+    <sys:String x:Key="Status_Update_Undo_FallbackOk">No backup found; policy removed and wuauserv set to manual.</sys:String>
+    <sys:String x:Key="Status_Update_Undo_FallbackFail">Could not restore Windows Update.</sys:String>
+
+    <sys:String x:Key="Status_Notepad_Info">No system changes made for Classic Notepad (info only).</sys:String>
+    <sys:String x:Key="Status_Notepad_StoreOk">Opened modern Notepad in Microsoft Store.</sys:String>
+    <sys:String x:Key="Status_Notepad_StoreFail">Could not open Microsoft Store. Install Notepad manually from the Store.</sys:String>
+
+    <sys:String x:Key="Status_Edge_Searching">Locating Microsoft Edge installer...</sys:String>
+    <sys:String x:Key="Status_Edge_NotFound">Microsoft Edge setup.exe not found. Edge may already be removed.</sys:String>
+    <sys:String x:Key="Status_Edge_Working">Running Edge uninstall command...</sys:String>
+    <sys:String x:Key="Status_Edge_Ok">Edge uninstall command completed. Verify in Settings &gt; Apps.</sys:String>
+    <sys:String x:Key="Status_Edge_Fail">Edge uninstall failed (exit code: {0}). Regional or OS policies may block removal.</sys:String>
+
+    <sys:String x:Key="Status_Explorer_Working">Restarting Windows Explorer...</sys:String>
+    <sys:String x:Key="Status_Explorer_Ok">Windows Explorer restarted.</sys:String>
+
+    <sys:String x:Key="Status_Power_Working">Configuring Ultimate Performance power plan...</sys:String>
+    <sys:String x:Key="Status_Power_Ok">Ultimate Performance plan activated (may increase laptop battery usage).</sys:String>
+    <sys:String x:Key="Status_Power_Fail">Could not create or activate Ultimate Performance plan.</sys:String>
+    <sys:String x:Key="Status_Power_Undo_Ok">Previous power plan restored.</sys:String>
+    <sys:String x:Key="Status_Power_Undo_FallbackOk">No backup found; switched to Balanced power plan.</sys:String>
+    <sys:String x:Key="Status_Power_Undo_Fail">Could not restore power plan.</sys:String>
+
+    <sys:String x:Key="Status_VBS_Working">Backing up and disabling VBS / hypervisor...</sys:String>
+    <sys:String x:Key="Status_VBS_Ok">Hypervisor and VBS disabled; reboot required to take effect.</sys:String>
+    <sys:String x:Key="Status_VBS_Fail">Could not modify VBS or hypervisor settings.</sys:String>
+    <sys:String x:Key="Status_VBS_Undo_Working">Restoring VBS and hypervisor settings...</sys:String>
+    <sys:String x:Key="Status_VBS_Undo_Ok">VBS and hypervisor restored from backup; reboot required.</sys:String>
+    <sys:String x:Key="Status_VBS_Undo_Partial">VBS rollback partially failed.</sys:String>
+    <sys:String x:Key="Status_VBS_Undo_FallbackOk">No backup found; VBS policy cleared and hypervisorlaunchtype set to auto (reboot required).</sys:String>
+    <sys:String x:Key="Status_VBS_Undo_FallbackFail">Could not reset VBS settings.</sys:String>
+
+    <sys:String x:Key="Status_XboxDVR_Ok">Xbox Game DVR settings disabled.</sys:String>
+    <sys:String x:Key="Status_XboxDVR_Fail">Could not write Xbox Game DVR settings.</sys:String>
+
+    <sys:String x:Key="Status_Hibernate_Working">Disabling hibernation...</sys:String>
+    <sys:String x:Key="Status_Hibernate_Ok">Hibernation disabled.</sys:String>
+    <sys:String x:Key="Status_Hibernate_Fail">Could not disable hibernation.</sys:String>
+    <sys:String x:Key="Status_Hibernate_Undo_Working">Restoring hibernation state...</sys:String>
+    <sys:String x:Key="Status_Hibernate_Undo_Enabled">Hibernation re-enabled.</sys:String>
+    <sys:String x:Key="Status_Hibernate_Undo_KeptOff">Hibernation kept disabled per previous backup.</sys:String>
+    <sys:String x:Key="Status_Hibernate_Undo_Fail">Could not restore hibernation state.</sys:String>
+
+    <sys:String x:Key="Status_MouseAccel_Ok">Mouse acceleration disabled.</sys:String>
+    <sys:String x:Key="Status_MouseAccel_Fail">Could not write mouse acceleration settings.</sys:String>
+    <sys:String x:Key="Status_StickyKeys_Ok">Sticky Keys and accessibility shortcuts disabled.</sys:String>
+    <sys:String x:Key="Status_StickyKeys_Fail">Could not write accessibility shortcut settings.</sys:String>
+    <sys:String x:Key="Status_FSO_Ok">Fullscreen Optimizations (FSO) settings applied.</sys:String>
+    <sys:String x:Key="Status_FSO_Fail">Could not write FSO settings.</sys:String>
+
+    <sys:String x:Key="Status_SysMain_Working">Disabling SysMain (Superfetch)...</sys:String>
+    <sys:String x:Key="Status_SysMain_Ok">SysMain startup disabled.</sys:String>
+    <sys:String x:Key="Status_SysMain_Fail">Could not configure SysMain.</sys:String>
+    <sys:String x:Key="Status_SysMain_Undo_Working">Restoring SysMain...</sys:String>
+    <sys:String x:Key="Status_SysMain_Undo_Ok">SysMain restored from backup.</sys:String>
+    <sys:String x:Key="Status_SysMain_Undo_FallbackOk">No backup found; SysMain set to automatic.</sys:String>
+    <sys:String x:Key="Status_SysMain_Undo_Fail">Could not restore SysMain.</sys:String>
+
+    <sys:String x:Key="Status_NetThrottling_Ok">NetworkThrottlingIndex updated.</sys:String>
+    <sys:String x:Key="Status_NetThrottling_Fail">Could not write NetworkThrottlingIndex.</sys:String>
+
+    <sys:String x:Key="Status_DNS_Working">Backing up adapters and applying Cloudflare DNS...</sys:String>
+    <sys:String x:Key="Status_DNS_NoAdapter">No active network adapters found.</sys:String>
+    <sys:String x:Key="Status_DNS_Ok">Cloudflare DNS (1.1.1.1 / 1.0.0.1) applied to active adapters.</sys:String>
+    <sys:String x:Key="Status_DNS_Fail">Could not apply DNS settings.</sys:String>
+    <sys:String x:Key="Status_DNS_ResetWorking">Resetting DNS to automatic (DHCP)...</sys:String>
+    <sys:String x:Key="Status_DNS_ResetOk">Active adapters reset to automatic DNS (DHCP).</sys:String>
+    <sys:String x:Key="Status_DNS_ResetFail">Could not reset DNS settings.</sys:String>
+    <sys:String x:Key="Status_DNS_Undo_Working">Restoring previous DNS settings...</sys:String>
+    <sys:String x:Key="Status_DNS_Undo_Ok">Previous DNS settings restored.</sys:String>
+    <sys:String x:Key="Status_DNS_Undo_Partial">Could not restore DNS on one or more adapters.</sys:String>
+
+    <sys:String x:Key="Status_SMBv1_Working">Disabling SMBv1 feature (DISM)...</sys:String>
+    <sys:String x:Key="Status_SMBv1_Ok">SMBv1 feature disabled.</sys:String>
+    <sys:String x:Key="Status_SMBv1_OkReboot">SMBv1 disabled (reboot required to complete).</sys:String>
+    <sys:String x:Key="Status_SMBv1_Fail">DISM failed (exit code: {0}).</sys:String>
+
+    <sys:String x:Key="Status_Win11Menu_Ok">Windows 11 classic context menu enabled (restart Explorer).</sys:String>
+    <sys:String x:Key="Status_Win11Menu_Fail">Could not write classic context menu setting.</sys:String>
+    <sys:String x:Key="Status_Win11Menu_Undo_Ok">Modern Windows 11 context menu restored (restart Explorer).</sys:String>
+    <sys:String x:Key="Status_Win11Menu_Undo_Fail">Could not revert classic context menu.</sys:String>
+
+    <sys:String x:Key="Status_ShowHidden_Ok">Hidden files and file extensions are now visible.</sys:String>
+    <sys:String x:Key="Status_ShowHidden_Fail">Could not write Explorer visibility settings.</sys:String>
+
+    <sys:String x:Key="Status_UWP_Working">Removing selected UWP packages...</sys:String>
+    <sys:String x:Key="Status_UWP_Ok">Selected UWP removal commands completed.</sys:String>
+    <sys:String x:Key="Status_UWP_Fail">An error occurred while removing UWP packages.</sys:String>
+
+    <sys:String x:Key="Status_RestoreReg_Ok">{0} restored from backup.</sys:String>
+    <sys:String x:Key="Status_RestoreReg_Fail">Could not restore {0}.</sys:String>
+    <sys:String x:Key="Status_RestoreReg_FallbackOk">No backup found; {0} reset to default.</sys:String>
+    <sys:String x:Key="Status_RestoreReg_FallbackFail">Could not revert {0}.</sys:String>
+
+    <!-- Display Names for Generic Restore -->
+    <sys:String x:Key="Name_Bing">Bing search settings</sys:String>
+    <sys:String x:Key="Name_Cortana">Cortana policy</sys:String>
+    <sys:String x:Key="Name_AdId">Advertising ID</sys:String>
+    <sys:String x:Key="Name_WER">Windows Error Reporting (WER)</sys:String>
+    <sys:String x:Key="Name_Location">Location policy</sys:String>
+    <sys:String x:Key="Name_XboxDVR">Xbox Game DVR</sys:String>
+    <sys:String x:Key="Name_MouseAccel">Mouse acceleration</sys:String>
+    <sys:String x:Key="Name_StickyKeys">Sticky Keys</sys:String>
+    <sys:String x:Key="Name_FSO">Fullscreen Optimizations (FSO)</sys:String>
+    <sys:String x:Key="Name_NetThrottling">NetworkThrottlingIndex</sys:String>
+    <sys:String x:Key="Name_ShowHidden">Hidden files and extensions</sys:String>
+    <sys:String x:Key="Name_ClassicPhoto">Classic Photo Viewer</sys:String>
+    <sys:String x:Key="Batch_Essential">Essential Pack</sys:String>
+    <sys:String x:Key="Batch_VCRedist">VC++ Redistributable</sys:String>
+    <sys:String x:Key="Batch_Xbox">Xbox Gaming Services</sys:String>
+    <sys:String x:Key="Batch_ModernApps">Modern Windows Tools</sys:String>
+    <sys:String x:Key="Batch_Codecs">Media Extensions</sys:String>
+
+    <!-- WinGet & Armory -->
+    <sys:String x:Key="Status_PkgBusy">Another installation is in progress. Please wait.</sys:String>
+    <sys:String x:Key="Status_Winget_Working">Installing {0} via WinGet...</sys:String>
+    <sys:String x:Key="Status_Winget_Installed">{0}: installation completed.</sys:String>
+    <sys:String x:Key="Status_Winget_UpToDate">{0}: already installed and up to date.</sys:String>
+    <sys:String x:Key="Status_Winget_NotAvailable">WinGet (App Installer) not found. Install it from Microsoft Store.</sys:String>
+    <sys:String x:Key="Status_Winget_Failed">{0}: install failed (code: {1}). Check the log for details.</sys:String>
+    <sys:String x:Key="Status_Winget_BatchItem">{0} ({1}/{2}): processing {3}...</sys:String>
+    <sys:String x:Key="Status_Winget_BatchDone">{0} finished: {1} installed, {2} already up to date, {3} failed.</sys:String>
+
+    <!-- External Installers -->
+    <sys:String x:Key="Ext_NoValidSha">{0}: no valid SHA-256 digest is pinned. Download aborted for safety.</sys:String>
+    <sys:String x:Key="Ext_DisallowedUrl">Disallowed download source. Only official github.com HTTPS URLs are permitted.</sys:String>
+    <sys:String x:Key="Ext_VerifyingCache">{0}: verifying cached installer...</sys:String>
+    <sys:String x:Key="Ext_CacheReady">{0}: verified installer ready.</sys:String>
+    <sys:String x:Key="Ext_Downloading">{0}: downloading official GitHub release...</sys:String>
+    <sys:String x:Key="Ext_DownloadProgress">{0}: downloading {1}%</sys:String>
+    <sys:String x:Key="Ext_InsecureRedirect">Insecure redirect detected (non-HTTPS). Download aborted.</sys:String>
+    <sys:String x:Key="Ext_SizeExceeded">Installer exceeds maximum allowed size ({0} bytes).</sys:String>
+    <sys:String x:Key="Ext_MaxBytesStream">Maximum download size exceeded during transfer.</sys:String>
+    <sys:String x:Key="Ext_VerifyingSha">{0}: verifying SHA-256 integrity...</sys:String>
+    <sys:String x:Key="Ext_ShaMismatch">SHA-256 verification failed! The file was deleted and was not executed.</sys:String>
+    <sys:String x:Key="Ext_FileMissing">Verified installer file could not be found.</sys:String>
+    <sys:String x:Key="Ext_Reverifying">{0}: re-verifying integrity before launch...</sys:String>
+    <sys:String x:Key="Ext_PreLaunchMismatch">Pre-launch SHA-256 verification failed! The file was deleted.</sys:String>
+    <sys:String x:Key="Ext_LaunchingInstaller">{0}: starting installer...</sys:String>
+    <sys:String x:Key="Ext_UacCancelled">{0}: installation cancelled by user (UAC).</sys:String>
+    <sys:String x:Key="Ext_StartFailed">{0}: installer could not start: {1}</sys:String>
+    <sys:String x:Key="Ext_ProcessNull">{0}: installer process could not be created.</sys:String>
+    <sys:String x:Key="Ext_InstallOk">{0}: installation completed.</sys:String>
+    <sys:String x:Key="Ext_InstallReboot">{0}: installation completed (reboot required).</sys:String>
+    <sys:String x:Key="Ext_InstallCancelled">{0}: installation cancelled by user (code: {1}).</sys:String>
+    <sys:String x:Key="Ext_InstallFailed">{0}: installation failed (exit code: {1}).</sys:String>
+    <sys:String x:Key="Ext_LaunchNotFound">Executable not found.</sys:String>
+    <sys:String x:Key="Ext_LaunchProcessNull">Application process could not start.</sys:String>
+    <sys:String x:Key="Ext_LaunchCancelled">Launch cancelled by user (UAC).</sys:String>
+
+    <sys:String x:Key="Status_SplitWire_Reboot">SplitWire-Turkey installed. Reboot to complete setup.</sys:String>
+    <sys:String x:Key="Status_SplitWire_PathNotFound">SplitWire-Turkey installed, but its path was not detected. Open it from the Start menu.</sys:String>
+    <sys:String x:Key="Status_SplitWire_Opened">SplitWire-Turkey installed and launched. Choose your DPI method inside the app.</sys:String>
+    <sys:String x:Key="Status_SplitWire_LaunchCancelled">SplitWire-Turkey installed; auto-launch was cancelled (UAC).</sys:String>
+    <sys:String x:Key="Status_SplitWire_LaunchFail">SplitWire-Turkey installed but could not launch automatically: {0}</sys:String>
+    <sys:String x:Key="Status_SplitWire_Error">SplitWire-Turkey error: {0}</sys:String>
+    <sys:String x:Key="Status_SoundVibe_Error">SoundVibe error: {0}</sys:String>
+
+    <!-- LTSC -->
+    <sys:String x:Key="Status_Store_Working">Triggering Microsoft Store setup (wsreset -i)...</sys:String>
+    <sys:String x:Key="Status_Store_Ok">Microsoft Store setup triggered. Completion may take a few minutes in the background.</sys:String>
+    <sys:String x:Key="Status_Store_Fail">Microsoft Store setup command failed (code: {0}).</sys:String>
+    <sys:String x:Key="Status_ClassicPhoto_Ok">Classic Photo Viewer association applied; check Default Apps.</sys:String>
+    <sys:String x:Key="Status_ClassicPhoto_Fail">Could not write Classic Photo Viewer setting.</sys:String>
+    <sys:String x:Key="Status_DirectPlay_Working">Enabling DirectPlay (DISM)...</sys:String>
+    <sys:String x:Key="Status_DirectPlay_Ok">DirectPlay enabled.</sys:String>
+    <sys:String x:Key="Status_DirectPlay_OkReboot">DirectPlay enabled (reboot required).</sys:String>
+    <sys:String x:Key="Status_DirectPlay_Fail">Could not enable DirectPlay (DISM code: {0}).</sys:String>
+    <sys:String x:Key="Status_Net35_Working">Installing .NET Framework 3.5 (DISM)...</sys:String>
+    <sys:String x:Key="Status_Net35_Ok">.NET Framework 3.5 installed.</sys:String>
+    <sys:String x:Key="Status_Net35_OkReboot">.NET Framework 3.5 installed (reboot required).</sys:String>
+    <sys:String x:Key="Status_Net35_Fail">Could not install .NET Framework 3.5 (DISM code: {0}). Check your internet connection.</sys:String>
+
+    <sys:String x:Key="Status_UnexpectedError">{0}: {1}</sys:String>
+</ResourceDictionary>

@@ -71,14 +71,14 @@ namespace ChaosBoostTweaker
             CancellationToken ct = default)
         {
             if (!IsValidSha256Hex(spec.ExpectedSha256))
-                throw new InvalidOperationException($"{spec.DisplayName} için geçerli bir SHA-256 özeti tanımlanmamış. İndirme güvenlik nedeniyle durduruldu.");
+                throw new InvalidOperationException(LocalizationManager.Format("Ext_NoValidSha", spec.DisplayName));
 
             var uri = new Uri(spec.DownloadUrl, UriKind.Absolute);
             if (uri.Scheme != Uri.UriSchemeHttps ||
                 !string.Equals(uri.Host, "github.com", StringComparison.OrdinalIgnoreCase) ||
                 !uri.AbsolutePath.StartsWith("/", StringComparison.Ordinal))
             {
-                throw new InvalidOperationException("İzin verilmeyen indirme kaynağı. Yalnızca resmi github.com HTTPS adresleri kabul edilir.");
+                throw new InvalidOperationException(LocalizationManager.Get("Ext_DisallowedUrl"));
             }
 
             AppPaths.EnsureDirectory(AppPaths.DownloadsDirectory);
@@ -87,24 +87,24 @@ namespace ChaosBoostTweaker
             string targetPath = Path.Combine(AppPaths.DownloadsDirectory, spec.FileName);
             if (File.Exists(targetPath))
             {
-                onProgress($"{spec.DisplayName}: önbellekteki dosya doğrulanıyor...");
+                onProgress(LocalizationManager.Format("Ext_VerifyingCache", spec.DisplayName));
                 string cachedHash = await ComputeSha256Async(targetPath, ct);
                 if (cachedHash.Equals(spec.ExpectedSha256, StringComparison.OrdinalIgnoreCase))
                 {
-                    AppLogger.Info($"{spec.DisplayName} {spec.Version}: önbellekteki kurulum dosyası SHA-256 doğrulamasından geçti.");
-                    onProgress($"{spec.DisplayName}: doğrulanmış kurulum dosyası hazır.");
+                    AppLogger.Info($"{spec.DisplayName} {spec.Version}: cached installer passed SHA-256 verification.");
+                    onProgress(LocalizationManager.Format("Ext_CacheReady", spec.DisplayName));
                     return targetPath;
                 }
 
-                AppLogger.Warn($"{spec.DisplayName}: önbellekteki dosyanın SHA-256 özeti eşleşmedi, siliniyor. Beklenen={spec.ExpectedSha256}, Bulunan={cachedHash}");
-                TryDeleteFile(targetPath, "önbellek dosyası");
+                AppLogger.Warn($"{spec.DisplayName}: cached installer SHA-256 mismatch, deleting. Expected={spec.ExpectedSha256}, Actual={cachedHash}");
+                TryDeleteFile(targetPath, "cache");
             }
 
             string tempPath = Path.Combine(AppPaths.StagingDirectory, $"{spec.FileName}.{Guid.NewGuid():N}.tmp");
             try
             {
-                AppLogger.Info($"{spec.DisplayName} {spec.Version} indiriliyor: {spec.DownloadUrl}");
-                onProgress($"{spec.DisplayName}: resmi GitHub sürümü indiriliyor...");
+                AppLogger.Info($"Downloading {spec.DisplayName} {spec.Version}: {spec.DownloadUrl}");
+                onProgress(LocalizationManager.Format("Ext_Downloading", spec.DisplayName));
 
                 using (HttpResponseMessage response = await Http.GetAsync(uri, HttpCompletionOption.ResponseHeadersRead, ct))
                 {
@@ -112,11 +112,11 @@ namespace ChaosBoostTweaker
 
                     Uri? finalUri = response.RequestMessage?.RequestUri;
                     if (finalUri != null && finalUri.Scheme != Uri.UriSchemeHttps)
-                        throw new InvalidOperationException("Güvensiz yönlendirme tespit edildi (HTTPS dışı). İndirme iptal edildi.");
+                        throw new InvalidOperationException(LocalizationManager.Get("Ext_InsecureRedirect"));
 
                     long? contentLength = response.Content.Headers.ContentLength;
                     if (contentLength.HasValue && contentLength.Value > spec.MaxAllowedBytes)
-                        throw new InvalidDataException($"Kurulum dosyası beklenen boyut sınırını aşıyor ({contentLength.Value} bayt).");
+                        throw new InvalidDataException(LocalizationManager.Format("Ext_SizeExceeded", contentLength.Value));
 
                     await using Stream source = await response.Content.ReadAsStreamAsync(ct);
                     await using var destination = new FileStream(
@@ -136,7 +136,7 @@ namespace ChaosBoostTweaker
                     {
                         totalBytes += bytesRead;
                         if (totalBytes > spec.MaxAllowedBytes)
-                            throw new InvalidDataException("İndirme sırasında maksimum dosya boyutu sınırı aşıldı.");
+                            throw new InvalidDataException(LocalizationManager.Get("Ext_MaxBytesStream"));
 
                         await destination.WriteAsync(buffer.AsMemory(0, bytesRead), ct);
 
@@ -146,28 +146,28 @@ namespace ChaosBoostTweaker
                             if (percent >= lastReportedPercent + 5 || percent == 100)
                             {
                                 lastReportedPercent = percent;
-                                onProgress($"{spec.DisplayName}: indiriliyor %{percent}");
+                                onProgress(LocalizationManager.Format("Ext_DownloadProgress", spec.DisplayName, percent));
                             }
                         }
                     }
                 }
 
-                onProgress($"{spec.DisplayName}: SHA-256 bütünlük doğrulaması yapılıyor...");
+                onProgress(LocalizationManager.Format("Ext_VerifyingSha", spec.DisplayName));
                 string actualHash = await ComputeSha256Async(tempPath, ct);
                 if (!actualHash.Equals(spec.ExpectedSha256, StringComparison.OrdinalIgnoreCase))
                 {
-                    TryDeleteFile(tempPath, "doğrulanamayan indirme");
-                    AppLogger.Error($"{spec.DisplayName} SHA-256 uyuşmazlığı! Dosya silindi. Beklenen={spec.ExpectedSha256}, Bulunan={actualHash}");
-                    throw new InvalidDataException("SHA-256 doğrulaması başarısız! Dosya silindi ve güvenlik nedeniyle çalıştırılmadı.");
+                    TryDeleteFile(tempPath, "unverified download");
+                    AppLogger.Error($"{spec.DisplayName} SHA-256 mismatch! File deleted. Expected={spec.ExpectedSha256}, Actual={actualHash}");
+                    throw new InvalidDataException(LocalizationManager.Get("Ext_ShaMismatch"));
                 }
 
                 File.Move(tempPath, targetPath, overwrite: true);
-                AppLogger.Info($"{spec.DisplayName} {spec.Version} SHA-256 doğrulandı: {actualHash}");
+                AppLogger.Info($"{spec.DisplayName} {spec.Version} SHA-256 verified: {actualHash}");
                 return targetPath;
             }
             finally
             {
-                TryDeleteFile(tempPath, "geçici indirme dosyası");
+                TryDeleteFile(tempPath, "temporary download");
             }
         }
 
@@ -178,15 +178,15 @@ namespace ChaosBoostTweaker
             CancellationToken ct = default)
         {
             if (!File.Exists(verifiedPath))
-                return new InstallerRunResult(false, false, false, null, "Doğrulanmış kurulum dosyası bulunamadı.");
+                return new InstallerRunResult(false, false, false, null, LocalizationManager.Get("Ext_FileMissing"));
 
-            onProgress($"{spec.DisplayName}: başlatma öncesi bütünlük tekrar doğrulanıyor...");
+            onProgress(LocalizationManager.Format("Ext_Reverifying", spec.DisplayName));
             string currentHash = await ComputeSha256Async(verifiedPath, ct);
             if (!currentHash.Equals(spec.ExpectedSha256, StringComparison.OrdinalIgnoreCase))
             {
-                TryDeleteFile(verifiedPath, "kurcalanmış kurulum dosyası");
-                AppLogger.Error($"{spec.DisplayName} başlatma öncesi SHA-256 uyuşmazlığı! Beklenen={spec.ExpectedSha256}, Bulunan={currentHash}");
-                return new InstallerRunResult(false, false, false, null, "Başlatma öncesi SHA-256 doğrulaması başarısız! Dosya silindi.");
+                TryDeleteFile(verifiedPath, "tampered installer");
+                AppLogger.Error($"{spec.DisplayName} pre-launch SHA-256 mismatch! Expected={spec.ExpectedSha256}, Actual={currentHash}");
+                return new InstallerRunResult(false, false, false, null, LocalizationManager.Get("Ext_PreLaunchMismatch"));
             }
 
             var psi = new ProcessStartInfo
@@ -203,8 +203,8 @@ namespace ChaosBoostTweaker
                 psi.Verb = "runas";
             }
 
-            onProgress($"{spec.DisplayName}: kurulum başlatılıyor...");
-            AppLogger.Info($"{spec.DisplayName} kurulumu başlatılıyor: {verifiedPath} (Silent={isSilentInno})");
+            onProgress(LocalizationManager.Format("Ext_LaunchingInstaller", spec.DisplayName));
+            AppLogger.Info($"Starting {spec.DisplayName} installer: {verifiedPath} (Silent={isSilentInno})");
 
             Process? process;
             try
@@ -213,37 +213,37 @@ namespace ChaosBoostTweaker
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
             {
-                AppLogger.Info($"{spec.DisplayName} kurulumu kullanıcı tarafından iptal edildi (UAC 1223).");
-                return new InstallerRunResult(false, true, false, null, $"{spec.DisplayName}: kurulum kullanıcı tarafından iptal edildi (UAC).");
+                AppLogger.Info($"{spec.DisplayName} install cancelled by user (UAC 1223).");
+                return new InstallerRunResult(false, true, false, null, LocalizationManager.Format("Ext_UacCancelled", spec.DisplayName));
             }
             catch (Exception ex)
             {
-                AppLogger.Error($"{spec.DisplayName} kurulumu başlatılamadı.", ex);
-                return new InstallerRunResult(false, false, false, null, $"{spec.DisplayName} kurulumu başlatılamadı: {ex.Message}");
+                AppLogger.Error($"{spec.DisplayName} installer failed to start.", ex);
+                return new InstallerRunResult(false, false, false, null, LocalizationManager.Format("Ext_StartFailed", spec.DisplayName, ex.Message));
             }
 
             if (process == null)
             {
-                AppLogger.Error($"{spec.DisplayName} kurulum işlemi oluşturulamadı (Process.Start null döndü).");
-                return new InstallerRunResult(false, false, false, null, $"{spec.DisplayName} kurulum işlemi başlatılamadı.");
+                AppLogger.Error($"{spec.DisplayName} installer process creation returned null.");
+                return new InstallerRunResult(false, false, false, null, LocalizationManager.Format("Ext_ProcessNull", spec.DisplayName));
             }
 
             using (process)
             {
                 await process.WaitForExitAsync(ct);
                 int exitCode = process.ExitCode;
-                AppLogger.Info($"{spec.DisplayName} kurulum işlemi sonlandı. ExitCode={exitCode}");
+                AppLogger.Info($"{spec.DisplayName} installer exited with code {exitCode}");
 
                 if (exitCode == 0)
-                    return new InstallerRunResult(true, false, false, exitCode, $"{spec.DisplayName} kurulumu tamamlandı.");
+                    return new InstallerRunResult(true, false, false, exitCode, LocalizationManager.Format("Ext_InstallOk", spec.DisplayName));
 
                 if (exitCode == 3010)
-                    return new InstallerRunResult(true, false, true, exitCode, $"{spec.DisplayName} kurulumu tamamlandı (yeniden başlatma gerekiyor).");
+                    return new InstallerRunResult(true, false, true, exitCode, LocalizationManager.Format("Ext_InstallReboot", spec.DisplayName));
 
                 if (isSilentInno && (exitCode == 2 || exitCode == 5))
-                    return new InstallerRunResult(false, true, false, exitCode, $"{spec.DisplayName} kurulumu kullanıcı tarafından iptal edildi (kod: {exitCode}).");
+                    return new InstallerRunResult(false, true, false, exitCode, LocalizationManager.Format("Ext_InstallCancelled", spec.DisplayName, exitCode));
 
-                return new InstallerRunResult(false, false, false, exitCode, $"{spec.DisplayName} kurulumu başarısız oldu (çıkış kodu: {exitCode}).");
+                return new InstallerRunResult(false, false, false, exitCode, LocalizationManager.Format("Ext_InstallFailed", spec.DisplayName, exitCode));
             }
         }
 
@@ -285,7 +285,7 @@ namespace ChaosBoostTweaker
         public static LaunchResult LaunchApplication(string exePath)
         {
             if (!File.Exists(exePath))
-                return new LaunchResult(false, false, "Çalıştırılabilir dosya bulunamadı.");
+                return new LaunchResult(false, false, LocalizationManager.Get("Ext_LaunchNotFound"));
 
             try
             {
@@ -297,19 +297,19 @@ namespace ChaosBoostTweaker
 
                 using var process = Process.Start(psi);
                 if (process == null)
-                    return new LaunchResult(false, false, "Uygulama işlemi başlatılamadı.");
+                    return new LaunchResult(false, false, LocalizationManager.Get("Ext_LaunchProcessNull"));
 
-                AppLogger.Info($"Harici uygulama başlatıldı: {exePath}");
+                AppLogger.Info($"External app launched: {exePath}");
                 return new LaunchResult(true, false, null);
             }
             catch (Win32Exception ex) when (ex.NativeErrorCode == ErrorCancelled)
             {
-                AppLogger.Info($"Uygulama başlatma kullanıcı tarafından iptal edildi (UAC 1223): {exePath}");
-                return new LaunchResult(false, true, "Başlatma kullanıcı tarafından iptal edildi (UAC).");
+                AppLogger.Info($"External app launch cancelled by user (UAC 1223): {exePath}");
+                return new LaunchResult(false, true, LocalizationManager.Get("Ext_LaunchCancelled"));
             }
             catch (Exception ex)
             {
-                AppLogger.Error($"Harici uygulama başlatılamadı: {exePath}", ex);
+                AppLogger.Error($"Failed to launch external app: {exePath}", ex);
                 return new LaunchResult(false, false, ex.Message);
             }
         }

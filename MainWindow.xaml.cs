@@ -30,14 +30,83 @@ namespace ChaosBoostTweaker
             @"hypervisorlaunchtype\s+(\S+)",
             RegexOptions.Compiled | RegexOptions.IgnoreCase);
 
+        private static readonly Brush ActiveLangBg = new SolidColorBrush(Color.FromArgb(0xCC, 0x3A, 0x8F, 0xD6));
+        private static readonly Brush InactiveLangBg = Brushes.Transparent;
+        private static readonly Brush ActiveLangFg = Brushes.White;
+        private static readonly Brush InactiveLangFg = new SolidColorBrush(Color.FromRgb(0xBB, 0xBB, 0xBB));
+
         private bool _packageOpInProgress;
+        private bool _showingReadyStatus = true;
 
         public MainWindow()
         {
             InitializeComponent();
-            TxtVersion.Text = $"SİSTEM YÖNETİCİSİ • v{AppPaths.AppVersion}";
+            LocalizationManager.LanguageChanged += OnLanguageChanged;
+            Closed += OnWindowClosed;
+            RefreshDynamicHeaderAndLanguageUI();
             AppLogger.Info("==================================================");
-            AppLogger.Info($"ChaosBoost Tweaker v{AppPaths.AppVersion} başlatıldı. Veri dizini: {AppPaths.DataDirectory}");
+            AppLogger.Info($"ChaosBoost Tweaker v{AppPaths.AppVersion} started. Lang={LocalizationManager.CurrentLanguage} DataDir={AppPaths.DataDirectory}");
+        }
+
+        public void SelectTab(string tabKey)
+        {
+            switch (tabKey.ToLowerInvariant())
+            {
+                case "performance":
+                    MenuAktifEt(Visibility.Hidden, Visibility.Visible, Visibility.Hidden, Visibility.Hidden);
+                    break;
+                case "armory":
+                    MenuAktifEt(Visibility.Hidden, Visibility.Hidden, Visibility.Visible, Visibility.Hidden);
+                    break;
+                case "ltsc":
+                    MenuAktifEt(Visibility.Hidden, Visibility.Hidden, Visibility.Hidden, Visibility.Visible);
+                    break;
+                default:
+                    MenuAktifEt(Visibility.Visible, Visibility.Hidden, Visibility.Hidden, Visibility.Hidden);
+                    break;
+            }
+        }
+
+        private void OnWindowClosed(object? sender, EventArgs e)
+        {
+            LocalizationManager.LanguageChanged -= OnLanguageChanged;
+        }
+
+        private void OnLanguageChanged(object? sender, EventArgs e)
+        {
+            if (!Dispatcher.CheckAccess())
+            {
+                Dispatcher.Invoke(RefreshDynamicHeaderAndLanguageUI);
+                return;
+            }
+
+            RefreshDynamicHeaderAndLanguageUI();
+        }
+
+        private void RefreshDynamicHeaderAndLanguageUI()
+        {
+            TxtVersion.Text = $"{LocalizationManager.Get("Sidebar_Subtitle")} • v{AppPaths.AppVersion}";
+
+            bool isTr = string.Equals(LocalizationManager.CurrentLanguage, "tr", StringComparison.OrdinalIgnoreCase);
+            BtnLangEn.Background = isTr ? InactiveLangBg : ActiveLangBg;
+            BtnLangEn.Foreground = isTr ? InactiveLangFg : ActiveLangFg;
+            BtnLangTr.Background = isTr ? ActiveLangBg : InactiveLangBg;
+            BtnLangTr.Foreground = isTr ? ActiveLangFg : InactiveLangFg;
+
+            if (_showingReadyStatus)
+            {
+                TxtDurum.Text = LocalizationManager.Get("Status_Ready");
+            }
+        }
+
+        private void BtnLangEn_Click(object sender, RoutedEventArgs e)
+        {
+            LocalizationManager.SetLanguage("en", persist: true);
+        }
+
+        private void BtnLangTr_Click(object sender, RoutedEventArgs e)
+        {
+            LocalizationManager.SetLanguage("tr", persist: true);
         }
 
         private void DurumGuncelle(string mesaj, bool aktifMi, bool hataMi = false)
@@ -48,6 +117,7 @@ namespace ChaosBoostTweaker
                 return;
             }
 
+            _showingReadyStatus = false;
             TxtDurum.Text = mesaj;
             DurumCubugu.Visibility = aktifMi ? Visibility.Visible : Visibility.Hidden;
 
@@ -72,8 +142,8 @@ namespace ChaosBoostTweaker
             }
             catch (Exception ex)
             {
-                AppLogger.Error($"{context} sırasında beklenmeyen hata.", ex);
-                DurumGuncelle($"{context}: {ex.Message}", false, true);
+                AppLogger.Error($"Unexpected error during {context}.", ex);
+                DurumGuncelle(LocalizationManager.Format("Status_UnexpectedError", context, ex.Message), false, true);
             }
         }
 
@@ -85,7 +155,7 @@ namespace ChaosBoostTweaker
 
         private void KapatButonu_Click(object sender, RoutedEventArgs e)
         {
-            AppLogger.Info("ChaosBoost Tweaker kapatıldı.");
+            AppLogger.Info("ChaosBoost Tweaker closed.");
             Application.Current.Shutdown();
         }
 
@@ -97,10 +167,10 @@ namespace ChaosBoostTweaker
             PanelLTSC.Visibility = l;
         }
 
-        private void MenuHizliAyarlar_Click(object sender, RoutedEventArgs e) => MenuAktifEt(Visibility.Visible, Visibility.Hidden, Visibility.Hidden, Visibility.Hidden);
-        private void MenuPerformans_Click(object sender, RoutedEventArgs e) => MenuAktifEt(Visibility.Hidden, Visibility.Visible, Visibility.Hidden, Visibility.Hidden);
-        private void MenuCephanelik_Click(object sender, RoutedEventArgs e) => MenuAktifEt(Visibility.Hidden, Visibility.Hidden, Visibility.Visible, Visibility.Hidden);
-        private void MenuLTSC_Click(object sender, RoutedEventArgs e) => MenuAktifEt(Visibility.Hidden, Visibility.Hidden, Visibility.Hidden, Visibility.Visible);
+        private void MenuHizliAyarlar_Click(object sender, RoutedEventArgs e) => SelectTab("quick");
+        private void MenuPerformans_Click(object sender, RoutedEventArgs e) => SelectTab("performance");
+        private void MenuCephanelik_Click(object sender, RoutedEventArgs e) => SelectTab("armory");
+        private void MenuLTSC_Click(object sender, RoutedEventArgs e) => SelectTab("ltsc");
 
         private void BtnOpenDataFolder_Click(object sender, RoutedEventArgs e)
         {
@@ -111,35 +181,33 @@ namespace ChaosBoostTweaker
                 {
                     UseShellExecute = true
                 });
-                DurumGuncelle($"Veri klasörü açıldı: {AppPaths.DataDirectory}", false);
+                DurumGuncelle(LocalizationManager.Format("Status_DataFolderOpened", AppPaths.DataDirectory), false);
             }
             catch (Exception ex)
             {
-                AppLogger.Error("Veri klasörü açılamadı.", ex);
-                DurumGuncelle($"Veri klasörü açılamadı: {ex.Message}", false, true);
+                AppLogger.Error("Could not open data folder.", ex);
+                DurumGuncelle(LocalizationManager.Format("Status_DataFolderFailed", ex.Message), false, true);
             }
         }
 
         // =========================================================
-        // 1. HIZLI AYARLAR (YEDEKLEMELİ VE GERİ ALINABİLİR)
+        // 1. QUICK TWEAKS (BACKED UP & REVERSIBLE)
         // =========================================================
         private void BtnRestorePoint_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
-            DurumGuncelle("Sistem geri yükleme noktası oluşturuluyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_RestorePoint_Working"), true);
             CommandResult result = await SystemCommandRunner.RunPowerShellAsync(
                 "Checkpoint-Computer -Description 'ChaosBoost Tweaker' -RestorePointType 'MODIFY_SETTINGS'");
             DurumGuncelle(
-                result.Success
-                    ? "Geri yükleme noktası oluşturuldu."
-                    : "Geri yükleme noktası oluşturulamadı (Sistem Koruması kapalı olabilir; ayrıntı için günlüğü kontrol edin).",
+                LocalizationManager.Get(result.Success ? "Status_RestorePoint_Ok" : "Status_RestorePoint_Fail"),
                 false,
                 !result.Success);
-        }, "Geri Yükleme Noktası");
+        }, "Restore Point");
 
         private void BtnTelemetriKapat_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "quick.telemetry";
-            DurumGuncelle("Telemetri ilkesi ve DiagTrack hizmeti ayarlanıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Telemetry_Working"), true);
             TweakBackupStore.CaptureIfNotBackedUp(tweakId, s =>
             {
                 TweakBackupStore.CaptureRegistryValue(s, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry");
@@ -149,24 +217,22 @@ namespace ChaosBoostTweaker
             bool reg = RegistryHelper.SetValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry", 0, RegistryValueKind.DWord);
             bool svc = await SystemCommandRunner.ConfigureServiceAsync("DiagTrack", startType: 4, stopService: true);
             DurumGuncelle(
-                reg && svc
-                    ? "Telemetri ilkesi ayarlandı ve DiagTrack devre dışı bırakıldı (etki Windows sürümüne bağlıdır)."
-                    : "Telemetri ilkesi veya DiagTrack hizmeti ayarlanamadı.",
+                LocalizationManager.Get(reg && svc ? "Status_Telemetry_Ok" : "Status_Telemetry_Fail"),
                 false,
                 !reg || !svc);
-        }, "Telemetri");
+        }, "Telemetry");
 
         private void BtnTelemetriGeriAl_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "quick.telemetry";
-            DurumGuncelle("Telemetri ayarları geri yükleniyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Telemetry_Undo_Working"), true);
             if (TweakBackupStore.TryGetBackup(tweakId, out TweakSnapshot? snapshot) && snapshot != null)
             {
                 bool reg = TweakBackupStore.RestoreRegistryAndKeys(snapshot);
                 bool svc = await TweakBackupStore.RestoreServicesAsync(snapshot);
                 if (reg && svc) TweakBackupStore.RemoveBackup(tweakId);
                 DurumGuncelle(
-                    reg && svc ? "Telemetri ve DiagTrack önceki yedeğe döndürüldü." : "Telemetri geri yükleme kısmen başarısız oldu.",
+                    LocalizationManager.Get(reg && svc ? "Status_Telemetry_Undo_Ok" : "Status_Telemetry_Undo_Partial"),
                     false,
                     !reg || !svc);
                 return;
@@ -175,12 +241,10 @@ namespace ChaosBoostTweaker
             bool fallbackReg = RegistryHelper.DeleteValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\DataCollection", "AllowTelemetry");
             bool fallbackSvc = await SystemCommandRunner.ConfigureServiceAsync("DiagTrack", startType: 2, startService: true);
             DurumGuncelle(
-                fallbackReg && fallbackSvc
-                    ? "Yedek bulunamadı; telemetri ilkesi kaldırıldı ve DiagTrack otomatik başlatmaya ayarlandı."
-                    : "Telemetri varsayılanlara döndürülemedi.",
+                LocalizationManager.Get(fallbackReg && fallbackSvc ? "Status_Telemetry_Undo_FallbackOk" : "Status_Telemetry_Undo_FallbackFail"),
                 false,
                 !fallbackReg || !fallbackSvc);
-        }, "Telemetri Geri Al");
+        }, "Telemetry Undo");
 
         private void BtnBingKapat_Click(object sender, RoutedEventArgs e)
         {
@@ -193,58 +257,57 @@ namespace ChaosBoostTweaker
 
             bool a = RegistryHelper.SetValue("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled", 0, RegistryValueKind.DWord);
             bool b = RegistryHelper.SetValue("HKCU", @"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions", 1, RegistryValueKind.DWord);
-            DurumGuncelle(a && b ? "Bing arama ayarları kapatıldı." : "Bing arama ayarlarından biri yazılamadı.", false, !a || !b);
+            DurumGuncelle(LocalizationManager.Get(a && b ? "Status_Bing_Ok" : "Status_Bing_Fail"), false, !a || !b);
         }
 
         private void BtnBingGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("quick.bing_search", "Bing arama ayarları", () =>
+            RestoreRegistryOnly("quick.bing_search", LocalizationManager.Get("Name_Bing"), () =>
                 RegistryHelper.DeleteValue("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Search", "BingSearchEnabled") &&
                 RegistryHelper.DeleteValue("HKCU", @"Software\Policies\Microsoft\Windows\Explorer", "DisableSearchBoxSuggestions"));
 
         private void BtnCortanaKapat_Click(object sender, RoutedEventArgs e) =>
             ApplySingleDword("quick.cortana", "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCortana", 0,
-                "Cortana ilkesi devre dışı bırakıldı.", "Cortana ilkesi yazılamadı.");
+                "Status_Cortana_Ok", "Status_Cortana_Fail");
 
         private void BtnCortanaGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("quick.cortana", "Cortana ilkesi", () =>
+            RestoreRegistryOnly("quick.cortana", LocalizationManager.Get("Name_Cortana"), () =>
                 RegistryHelper.DeleteValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Windows Search", "AllowCortana"));
 
         private void BtnAdIdKapat_Click(object sender, RoutedEventArgs e) =>
             ApplySingleDword("quick.ad_id", "HKCU", @"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled", 0,
-                "Reklam kimliği (Ad ID) kapatıldı.", "Reklam kimliği ayarı yazılamadı.");
+                "Status_AdId_Ok", "Status_AdId_Fail");
 
         private void BtnAdIdGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("quick.ad_id", "Reklam kimliği (Ad ID)", () =>
+            RestoreRegistryOnly("quick.ad_id", LocalizationManager.Get("Name_AdId"), () =>
                 RegistryHelper.DeleteValue("HKCU", @"Software\Microsoft\Windows\CurrentVersion\AdvertisingInfo", "Enabled"));
 
         private void BtnWERKapat_Click(object sender, RoutedEventArgs e) =>
             ApplySingleDword("quick.wer", "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled", 1,
-                "Windows Hata Bildirimi (WER) kapatıldı.", "WER ayarı yazılamadı.");
+                "Status_WER_Ok", "Status_WER_Fail");
 
         private void BtnWERGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("quick.wer", "Windows Hata Bildirimi (WER)", () =>
+            RestoreRegistryOnly("quick.wer", LocalizationManager.Get("Name_WER"), () =>
                 RegistryHelper.DeleteValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\Windows Error Reporting", "Disabled"));
 
         private void BtnKonumKapat_Click(object sender, RoutedEventArgs e) =>
             ApplySingleDword("quick.location", "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocation", 1,
-                "Windows konum ilkesi kapatıldı.", "Konum ilkesi yazılamadı.");
+                "Status_Location_Ok", "Status_Location_Fail");
 
         private void BtnKonumGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("quick.location", "Windows konum ilkesi", () =>
+            RestoreRegistryOnly("quick.location", LocalizationManager.Get("Name_Location"), () =>
                 RegistryHelper.DeleteValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\LocationAndSensors", "DisableLocation"));
 
         private void BtnUpdateKapat_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             if (MessageBox.Show(
-                    "Windows Update'i kapatmak güvenlik yamalarını, sürücüleri, Microsoft Store ve bazı yazılım kurulumlarını etkiler. " +
-                    "Yalnızca geçici ihtiyaçlarda kullanın. Devam edilsin mi?",
-                    "Güvenlik Uyarısı - Windows Update",
+                    LocalizationManager.Get("Dialog_Update_Body"),
+                    LocalizationManager.Get("Dialog_Update_Title"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
             const string tweakId = "quick.windows_update";
-            DurumGuncelle("Windows Update kapatılıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Update_Working"), true);
             TweakBackupStore.CaptureIfNotBackedUp(tweakId, s =>
             {
                 TweakBackupStore.CaptureRegistryValue(s, "HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate");
@@ -254,9 +317,7 @@ namespace ChaosBoostTweaker
             bool reg = RegistryHelper.SetValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate", 1, RegistryValueKind.DWord);
             bool svc = await SystemCommandRunner.ConfigureServiceAsync("wuauserv", startType: 4, stopService: true);
             DurumGuncelle(
-                reg && svc
-                    ? "Windows Update başlangıcı kapatıldı. İşiniz bitince geri almanız önerilir."
-                    : "Windows Update ilkesi veya wuauserv hizmeti değiştirilemedi.",
+                LocalizationManager.Get(reg && svc ? "Status_Update_Ok" : "Status_Update_Fail"),
                 false,
                 !reg || !svc);
         }, "Windows Update");
@@ -264,14 +325,14 @@ namespace ChaosBoostTweaker
         private void BtnUpdateGeriAl_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "quick.windows_update";
-            DurumGuncelle("Windows Update geri yükleniyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Update_Undo_Working"), true);
             if (TweakBackupStore.TryGetBackup(tweakId, out TweakSnapshot? snapshot) && snapshot != null)
             {
                 bool reg = TweakBackupStore.RestoreRegistryAndKeys(snapshot);
                 bool svc = await TweakBackupStore.RestoreServicesAsync(snapshot);
                 if (reg && svc) TweakBackupStore.RemoveBackup(tweakId);
                 DurumGuncelle(
-                    reg && svc ? "Windows Update önceki yedeğe döndürüldü." : "Windows Update geri yükleme kısmen başarısız oldu.",
+                    LocalizationManager.Get(reg && svc ? "Status_Update_Undo_Ok" : "Status_Update_Undo_Partial"),
                     false,
                     !reg || !svc);
                 return;
@@ -280,22 +341,19 @@ namespace ChaosBoostTweaker
             bool fallbackReg = RegistryHelper.DeleteValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\WindowsUpdate\AU", "NoAutoUpdate");
             bool fallbackSvc = await SystemCommandRunner.ConfigureServiceAsync("wuauserv", startType: 3, startService: true);
             DurumGuncelle(
-                fallbackReg && fallbackSvc
-                    ? "Yedek bulunamadı; Update ilkesi kaldırıldı ve wuauserv elle başlatmaya ayarlandı."
-                    : "Windows Update geri alınamadı.",
+                LocalizationManager.Get(fallbackReg && fallbackSvc ? "Status_Update_Undo_FallbackOk" : "Status_Update_Undo_FallbackFail"),
                 false,
                 !fallbackReg || !fallbackSvc);
-        }, "Windows Update Geri Al");
+        }, "Windows Update Undo");
 
         private void BtnClassicNotepad_Click(object sender, RoutedEventArgs e)
         {
             MessageBox.Show(
-                "Windows 11'de klasik Not Defteri'ni sistemden zorla geri getirmenin güvenilir ve her sürümde çalışan bir yolu yoktur. " +
-                "Riskli IFEO Debugger değişiklikleri bu araçta kullanılmaz. Alternatif olarak Cephanelik'ten Notepad++ kurabilirsiniz.",
-                "Klasik Not Defteri Hakkında",
+                LocalizationManager.Get("Dialog_Notepad_Body"),
+                LocalizationManager.Get("Dialog_Notepad_Title"),
                 MessageBoxButton.OK,
                 MessageBoxImage.Information);
-            DurumGuncelle("Klasik Not Defteri için sistem değişikliği yapılmadı (bilgilendirme).", false);
+            DurumGuncelle(LocalizationManager.Get("Status_Notepad_Info"), false);
         }
 
         private void BtnClassicNotepadGeriAl_Click(object sender, RoutedEventArgs e)
@@ -306,49 +364,47 @@ namespace ChaosBoostTweaker
                 {
                     UseShellExecute = true
                 });
-                DurumGuncelle("Modern Not Defteri'nin Microsoft Store sayfası açıldı.", false);
+                DurumGuncelle(LocalizationManager.Get("Status_Notepad_StoreOk"), false);
             }
             catch (Exception ex)
             {
-                AppLogger.Error("Microsoft Store açılamadı.", ex);
-                DurumGuncelle("Microsoft Store açılamadı. Not Defteri'ni Mağaza'dan elle yükleyin.", false, true);
+                AppLogger.Error("Could not open Microsoft Store.", ex);
+                DurumGuncelle(LocalizationManager.Get("Status_Notepad_StoreFail"), false, true);
             }
         }
 
         private void BtnEdgeSil_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             if (MessageBox.Show(
-                    "Microsoft Edge kaldırma işlemi WebView2, oturum açma ve bazı Windows özelliklerini bozabilir. " +
-                    "Uygulama içi Geri Al yoktur; önce geri yükleme noktası oluşturmanız önerilir. " +
-                    "Başarı Windows sürümü ve bölgesel politikalara bağlıdır. Devam edilsin mi?",
-                    "Microsoft Edge Kaldırma Uyarısı",
+                    LocalizationManager.Get("Dialog_Edge_Body"),
+                    LocalizationManager.Get("Dialog_Edge_Title"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
-            DurumGuncelle("Microsoft Edge kurulum aracı aranıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Edge_Searching"), true);
             string? setupExe = FindLatestEdgeSetupExe();
             if (setupExe == null)
             {
-                DurumGuncelle("Microsoft Edge kaldırıcı (setup.exe) bulunamadı. Edge zaten kaldırılmış olabilir.", false, true);
+                DurumGuncelle(LocalizationManager.Get("Status_Edge_NotFound"), false, true);
                 return;
             }
 
-            DurumGuncelle("Edge kaldırma komutu çalıştırılıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Edge_Working"), true);
             CommandResult result = await SystemCommandRunner.RunProcessAsync(
                 setupExe,
                 "--uninstall --system-level --verbose-logging --force-uninstall");
             DurumGuncelle(
                 result.Success
-                    ? "Edge kaldırma komutu tamamlandı. Ayarlar > Uygulamalar'dan sonucu doğrulayın."
-                    : $"Edge kaldırma komutu başarısız oldu (çıkış kodu: {result.ExitCode}). Bölgesel/politika kısıtı olabilir.",
+                    ? LocalizationManager.Get("Status_Edge_Ok")
+                    : LocalizationManager.Format("Status_Edge_Fail", result.ExitCode),
                 false,
                 !result.Success);
-        }, "Edge Kaldırma");
+        }, "Edge Uninstall");
 
         private void BtnExplorerYenile_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
-            DurumGuncelle("Windows Gezgini yeniden başlatılıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Explorer_Working"), true);
             foreach (Process proc in Process.GetProcessesByName("explorer"))
             {
                 using (proc)
@@ -360,7 +416,7 @@ namespace ChaosBoostTweaker
                     }
                     catch (Exception ex)
                     {
-                        AppLogger.Warn($"explorer.exe sonlandırma uyarısı: {ex.Message}");
+                        AppLogger.Warn($"explorer.exe stop warning: {ex.Message}");
                     }
                 }
             }
@@ -371,16 +427,16 @@ namespace ChaosBoostTweaker
                 using var started = Process.Start(new ProcessStartInfo("explorer.exe") { UseShellExecute = true });
             }
 
-            DurumGuncelle("Windows Gezgini yeniden başlatıldı.", false);
-        }, "Explorer Yenileme");
+            DurumGuncelle(LocalizationManager.Get("Status_Explorer_Ok"), false);
+        }, "Explorer Restart");
 
         // =========================================================
-        // 2. PERFORMANS VE AĞ SEÇENEKLERİ (YEDEKLEMELİ VE GERİ ALINABİLİR)
+        // 2. PERFORMANCE & NETWORK (BACKED UP & REVERSIBLE)
         // =========================================================
         private void BtnUltimatePower_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "perf.ultimate_power";
-            DurumGuncelle("Nihai Performans güç planı hazırlanıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Power_Working"), true);
 
             CommandResult active = await SystemCommandRunner.RunProcessAsync("powercfg.exe", "/getactivescheme");
             if (active.Success)
@@ -408,12 +464,10 @@ namespace ChaosBoostTweaker
                 (await SystemCommandRunner.RunProcessAsync("powercfg.exe", $"/setactive {UltimatePowerTargetGuid}")).Success;
 
             DurumGuncelle(
-                activated
-                    ? "Nihai Performans güç planı etkinleştirildi (dizüstünde pil tüketimi artabilir)."
-                    : "Nihai Performans güç planı oluşturulamadı veya etkinleştirilemedi.",
+                LocalizationManager.Get(activated ? "Status_Power_Ok" : "Status_Power_Fail"),
                 false,
                 !activated);
-        }, "Nihai Performans");
+        }, "Ultimate Power Plan");
 
         private void BtnUltimatePowerGeriAl_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
@@ -436,24 +490,23 @@ namespace ChaosBoostTweaker
 
             DurumGuncelle(
                 result.Success
-                    ? (hadBackup ? "Önceki güç planı geri yüklendi." : "Yedek bulunamadı; Dengeli güç planı etkinleştirildi.")
-                    : "Güç planı geri yüklenemedi.",
+                    ? LocalizationManager.Get(hadBackup ? "Status_Power_Undo_Ok" : "Status_Power_Undo_FallbackOk")
+                    : LocalizationManager.Get("Status_Power_Undo_Fail"),
                 false,
                 !result.Success);
-        }, "Güç Planı Geri Al");
+        }, "Power Plan Undo");
 
         private void BtnVBS_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             if (MessageBox.Show(
-                    "VBS ve hiper yönetici ayarlarını değiştirmek WSL2, Hyper-V, Windows Sandbox, sanal makineler ve Bellek Bütünlüğü'nü etkiler. " +
-                    "Güvenlik özellikleri zayıflayabilir ve yeniden başlatma gerekir. Devam edilsin mi?",
-                    "Sanal Makine ve Güvenlik Uyarısı",
+                    LocalizationManager.Get("Dialog_VBS_Body"),
+                    LocalizationManager.Get("Dialog_VBS_Title"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
             const string tweakId = "perf.vbs_hypervisor";
-            DurumGuncelle("VBS ve Hypervisor ayarları yedeklenip uygulanıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_VBS_Working"), true);
 
             CommandResult bcdEnum = await SystemCommandRunner.RunProcessAsync("bcdedit.exe", "/enum {current}");
             string previousLaunch = "__MISSING__";
@@ -473,17 +526,15 @@ namespace ChaosBoostTweaker
             CommandResult bcdSet = await SystemCommandRunner.RunProcessAsync("bcdedit.exe", "/set {current} hypervisorlaunchtype off");
             bool reg = RegistryHelper.SetValue("HKLM", @"SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity", 0, RegistryValueKind.DWord);
             DurumGuncelle(
-                bcdSet.Success && reg
-                    ? "Hypervisor ve VBS kapatıldı; değişiklikler yeniden başlatma sonrası geçerli olur."
-                    : "VBS veya Hypervisor ayarlarından biri değiştirilemedi.",
+                LocalizationManager.Get(bcdSet.Success && reg ? "Status_VBS_Ok" : "Status_VBS_Fail"),
                 false,
                 !bcdSet.Success || !reg);
-        }, "VBS Kapatma");
+        }, "VBS Disable");
 
         private void BtnVBSGeriAl_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "perf.vbs_hypervisor";
-            DurumGuncelle("VBS ve Hypervisor ayarları geri yükleniyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_VBS_Undo_Working"), true);
 
             if (TweakBackupStore.TryGetBackup(tweakId, out TweakSnapshot? snapshot) && snapshot != null)
             {
@@ -506,9 +557,7 @@ namespace ChaosBoostTweaker
 
                 if (reg && bcdOk) TweakBackupStore.RemoveBackup(tweakId);
                 DurumGuncelle(
-                    reg && bcdOk
-                        ? "VBS ve Hypervisor önceki yedeğe döndürüldü; yeniden başlatma gerekir."
-                        : "VBS geri yükleme kısmen başarısız oldu.",
+                    LocalizationManager.Get(reg && bcdOk ? "Status_VBS_Undo_Ok" : "Status_VBS_Undo_Partial"),
                     false,
                     !reg || !bcdOk);
                 return;
@@ -517,12 +566,10 @@ namespace ChaosBoostTweaker
             bool fallbackReg = RegistryHelper.DeleteValue("HKLM", @"SYSTEM\CurrentControlSet\Control\DeviceGuard", "EnableVirtualizationBasedSecurity");
             bool fallbackBcd = (await SystemCommandRunner.RunProcessAsync("bcdedit.exe", "/set {current} hypervisorlaunchtype auto")).Success;
             DurumGuncelle(
-                fallbackReg && fallbackBcd
-                    ? "Yedek bulunamadı; VBS ilkesi temizlendi ve hypervisorlaunchtype 'auto' yapıldı (yeniden başlatma gerekir)."
-                    : "VBS varsayılanlara döndürülemedi.",
+                LocalizationManager.Get(fallbackReg && fallbackBcd ? "Status_VBS_Undo_FallbackOk" : "Status_VBS_Undo_FallbackFail"),
                 false,
                 !fallbackReg || !fallbackBcd);
-        }, "VBS Geri Al");
+        }, "VBS Undo");
 
         private void BtnXboxDVR_Click(object sender, RoutedEventArgs e)
         {
@@ -535,32 +582,32 @@ namespace ChaosBoostTweaker
 
             bool a = RegistryHelper.SetValue("HKCU", @"System\GameConfigStore", "GameDVR_Enabled", 0, RegistryValueKind.DWord);
             bool b = RegistryHelper.SetValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR", 0, RegistryValueKind.DWord);
-            DurumGuncelle(a && b ? "Xbox Game DVR kayıt defteri ayarları kapatıldı." : "Xbox Game DVR ayarları yazılamadı.", false, !a || !b);
+            DurumGuncelle(LocalizationManager.Get(a && b ? "Status_XboxDVR_Ok" : "Status_XboxDVR_Fail"), false, !a || !b);
         }
 
         private void BtnXboxDVRGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("perf.xbox_dvr", "Xbox Game DVR", () =>
+            RestoreRegistryOnly("perf.xbox_dvr", LocalizationManager.Get("Name_XboxDVR"), () =>
                 RegistryHelper.DeleteValue("HKCU", @"System\GameConfigStore", "GameDVR_Enabled") &&
                 RegistryHelper.DeleteValue("HKLM", @"SOFTWARE\Policies\Microsoft\Windows\GameDVR", "AllowGameDVR"));
 
         private void BtnHibernate_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "perf.hibernate";
-            DurumGuncelle("Hazırda bekletme (Hibernate) kapatılıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Hibernate_Working"), true);
             TweakBackupStore.CaptureIfNotBackedUp(tweakId, s =>
                 TweakBackupStore.CaptureRegistryValue(s, "HKLM", @"SYSTEM\CurrentControlSet\Control\Power", "HibernateEnabled"));
 
             CommandResult result = await SystemCommandRunner.RunProcessAsync("powercfg.exe", "-h off");
             DurumGuncelle(
-                result.Success ? "Hibernate kapatıldı." : "Hibernate kapatılamadı (sistem izin vermedi).",
+                LocalizationManager.Get(result.Success ? "Status_Hibernate_Ok" : "Status_Hibernate_Fail"),
                 false,
                 !result.Success);
-        }, "Hibernate Kapatma");
+        }, "Hibernate Disable");
 
         private void BtnHibernateGeriAl_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "perf.hibernate";
-            DurumGuncelle("Hazırda bekletme (Hibernate) geri yükleniyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Hibernate_Undo_Working"), true);
             bool shouldEnable = true;
             TweakSnapshot? snapshot = null;
 
@@ -579,11 +626,11 @@ namespace ChaosBoostTweaker
 
             DurumGuncelle(
                 powerResult.Success && regOk
-                    ? (shouldEnable ? "Hibernate yeniden etkinleştirildi." : "Önceki yedeğe göre Hibernate kapalı bırakıldı.")
-                    : "Hibernate geri yüklenemedi.",
+                    ? LocalizationManager.Get(shouldEnable ? "Status_Hibernate_Undo_Enabled" : "Status_Hibernate_Undo_KeptOff")
+                    : LocalizationManager.Get("Status_Hibernate_Undo_Fail"),
                 false,
                 !powerResult.Success || !regOk);
-        }, "Hibernate Geri Al");
+        }, "Hibernate Undo");
 
         private void BtnMouseAccel_Click(object sender, RoutedEventArgs e)
         {
@@ -598,11 +645,11 @@ namespace ChaosBoostTweaker
             bool a = RegistryHelper.SetValue("HKCU", @"Control Panel\Mouse", "MouseSpeed", "0", RegistryValueKind.String);
             bool b = RegistryHelper.SetValue("HKCU", @"Control Panel\Mouse", "MouseThreshold1", "0", RegistryValueKind.String);
             bool c = RegistryHelper.SetValue("HKCU", @"Control Panel\Mouse", "MouseThreshold2", "0", RegistryValueKind.String);
-            DurumGuncelle(a && b && c ? "Fare ivmesi kapatıldı." : "Fare ivmesi ayarları yazılamadı.", false, !(a && b && c));
+            DurumGuncelle(LocalizationManager.Get(a && b && c ? "Status_MouseAccel_Ok" : "Status_MouseAccel_Fail"), false, !(a && b && c));
         }
 
         private void BtnMouseAccelGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("perf.mouse_accel", "Fare ivmesi", () =>
+            RestoreRegistryOnly("perf.mouse_accel", LocalizationManager.Get("Name_MouseAccel"), () =>
                 RegistryHelper.SetValue("HKCU", @"Control Panel\Mouse", "MouseSpeed", "1", RegistryValueKind.String) &&
                 RegistryHelper.SetValue("HKCU", @"Control Panel\Mouse", "MouseThreshold1", "6", RegistryValueKind.String) &&
                 RegistryHelper.SetValue("HKCU", @"Control Panel\Mouse", "MouseThreshold2", "10", RegistryValueKind.String));
@@ -620,11 +667,11 @@ namespace ChaosBoostTweaker
             bool a = RegistryHelper.SetValue("HKCU", @"Control Panel\Accessibility\StickyKeys", "Flags", "506", RegistryValueKind.String);
             bool b = RegistryHelper.SetValue("HKCU", @"Control Panel\Accessibility\Keyboard Response", "Flags", "122", RegistryValueKind.String);
             bool c = RegistryHelper.SetValue("HKCU", @"Control Panel\Accessibility\ToggleKeys", "Flags", "58", RegistryValueKind.String);
-            DurumGuncelle(a && b && c ? "Yapışkan Tuşlar ve erişilebilirlik kısayolları kapatıldı." : "Erişilebilirlik kısayolu ayarları yazılamadı.", false, !(a && b && c));
+            DurumGuncelle(LocalizationManager.Get(a && b && c ? "Status_StickyKeys_Ok" : "Status_StickyKeys_Fail"), false, !(a && b && c));
         }
 
         private void BtnStickyKeysGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("perf.sticky_keys", "Yapışkan Tuşlar", () =>
+            RestoreRegistryOnly("perf.sticky_keys", LocalizationManager.Get("Name_StickyKeys"), () =>
                 RegistryHelper.SetValue("HKCU", @"Control Panel\Accessibility\StickyKeys", "Flags", "510", RegistryValueKind.String) &&
                 RegistryHelper.SetValue("HKCU", @"Control Panel\Accessibility\Keyboard Response", "Flags", "126", RegistryValueKind.String) &&
                 RegistryHelper.SetValue("HKCU", @"Control Panel\Accessibility\ToggleKeys", "Flags", "62", RegistryValueKind.String));
@@ -640,43 +687,43 @@ namespace ChaosBoostTweaker
 
             bool a = RegistryHelper.SetValue("HKCU", @"System\GameConfigStore", "GameDVR_FSEBehaviorMode", 2, RegistryValueKind.DWord);
             bool b = RegistryHelper.SetValue("HKCU", @"System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode", 1, RegistryValueKind.DWord);
-            DurumGuncelle(a && b ? "Tam ekran iyileştirmeleri (FSO) ayarları uygulandı." : "Tam ekran iyileştirmeleri (FSO) ayarları yazılamadı.", false, !a || !b);
+            DurumGuncelle(LocalizationManager.Get(a && b ? "Status_FSO_Ok" : "Status_FSO_Fail"), false, !a || !b);
         }
 
         private void BtnFSOGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("perf.fso", "Tam ekran iyileştirmeleri (FSO)", () =>
+            RestoreRegistryOnly("perf.fso", LocalizationManager.Get("Name_FSO"), () =>
                 RegistryHelper.DeleteValue("HKCU", @"System\GameConfigStore", "GameDVR_FSEBehaviorMode") &&
                 RegistryHelper.DeleteValue("HKCU", @"System\GameConfigStore", "GameDVR_HonorUserFSEBehaviorMode"));
 
         private void BtnSysMain_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "perf.sysmain";
-            DurumGuncelle("SysMain (Superfetch) durduruluyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_SysMain_Working"), true);
             TweakBackupStore.CaptureIfNotBackedUp(tweakId, s =>
                 TweakBackupStore.CaptureService(s, "SysMain"));
 
             bool ok = await SystemCommandRunner.ConfigureServiceAsync("SysMain", startType: 4, stopService: true);
-            DurumGuncelle(ok ? "SysMain başlangıcı devre dışı bırakıldı." : "SysMain yapılandırılamadı.", false, !ok);
+            DurumGuncelle(LocalizationManager.Get(ok ? "Status_SysMain_Ok" : "Status_SysMain_Fail"), false, !ok);
         }, "SysMain");
 
         private void BtnSysMainGeriAl_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "perf.sysmain";
-            DurumGuncelle("SysMain geri yükleniyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_SysMain_Undo_Working"), true);
             if (TweakBackupStore.TryGetBackup(tweakId, out TweakSnapshot? snapshot) && snapshot != null)
             {
                 bool ok = await TweakBackupStore.RestoreServicesAsync(snapshot);
                 if (ok) TweakBackupStore.RemoveBackup(tweakId);
-                DurumGuncelle(ok ? "SysMain önceki yedeğe döndürüldü." : "SysMain geri yüklenemedi.", false, !ok);
+                DurumGuncelle(LocalizationManager.Get(ok ? "Status_SysMain_Undo_Ok" : "Status_SysMain_Undo_Fail"), false, !ok);
                 return;
             }
 
             bool fallback = await SystemCommandRunner.ConfigureServiceAsync("SysMain", startType: 2, startService: true);
             DurumGuncelle(
-                fallback ? "Yedek bulunamadı; SysMain otomatik başlatmaya ayarlandı." : "SysMain geri yüklenemedi.",
+                LocalizationManager.Get(fallback ? "Status_SysMain_Undo_FallbackOk" : "Status_SysMain_Undo_Fail"),
                 false,
                 !fallback);
-        }, "SysMain Geri Al");
+        }, "SysMain Undo");
 
         private void BtnNetThrottling_Click(object sender, RoutedEventArgs e) =>
             ApplySingleDword(
@@ -685,11 +732,11 @@ namespace ChaosBoostTweaker
                 @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
                 "NetworkThrottlingIndex",
                 unchecked((int)0xFFFFFFFF),
-                "NetworkThrottlingIndex değeri ayarlandı.",
-                "NetworkThrottlingIndex değeri yazılamadı.");
+                "Status_NetThrottling_Ok",
+                "Status_NetThrottling_Fail");
 
         private void BtnNetThrottlingGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("perf.net_throttling", "NetworkThrottlingIndex", () =>
+            RestoreRegistryOnly("perf.net_throttling", LocalizationManager.Get("Name_NetThrottling"), () =>
                 RegistryHelper.SetValue(
                     "HKLM",
                     @"SOFTWARE\Microsoft\Windows NT\CurrentVersion\Multimedia\SystemProfile",
@@ -700,14 +747,14 @@ namespace ChaosBoostTweaker
         private void BtnDNS_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             const string tweakId = "perf.dns_cloudflare";
-            DurumGuncelle("Etkin ağ bağdaştırıcıları yedeklenip Cloudflare DNS uygulanıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_DNS_Working"), true);
 
             CommandResult listResult = await SystemCommandRunner.RunPowerShellAsync(
                 "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | Select-Object -ExpandProperty InterfaceGuid");
 
             if (!listResult.Success || string.IsNullOrWhiteSpace(listResult.StdOut))
             {
-                DurumGuncelle("Etkin ağ bağdaştırıcısı bulunamadı.", false, true);
+                DurumGuncelle(LocalizationManager.Get("Status_DNS_NoAdapter"), false, true);
                 return;
             }
 
@@ -740,9 +787,7 @@ namespace ChaosBoostTweaker
                 "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | Set-DnsClientServerAddress -ServerAddresses '1.1.1.1','1.0.0.1'");
 
             DurumGuncelle(
-                setResult.Success
-                    ? "Etkin ağ bağdaştırıcılarına Cloudflare DNS (1.1.1.1 / 1.0.0.1) uygulandı."
-                    : "DNS ayarları uygulanamadı.",
+                LocalizationManager.Get(setResult.Success ? "Status_DNS_Ok" : "Status_DNS_Fail"),
                 false,
                 !setResult.Success);
         }, "Cloudflare DNS");
@@ -755,24 +800,24 @@ namespace ChaosBoostTweaker
                 !snapshot.Metadata.TryGetValue("Adapters", out string? json))
             {
                 if (MessageBox.Show(
-                        "Önceki DNS yedeği bulunamadı. Etkin ağ bağdaştırıcılarını otomatik DNS (DHCP) ayarına sıfırlamak ister misiniz?",
-                        "DNS Geri Al",
+                        LocalizationManager.Get("Dialog_DNS_Undo_Body"),
+                        LocalizationManager.Get("Dialog_DNS_Undo_Title"),
                         MessageBoxButton.YesNo,
                         MessageBoxImage.Question) != MessageBoxResult.Yes)
                     return;
 
-                DurumGuncelle("DNS otomatik (DHCP) ayarına sıfırlanıyor...", true);
+                DurumGuncelle(LocalizationManager.Get("Status_DNS_ResetWorking"), true);
                 CommandResult reset = await SystemCommandRunner.RunPowerShellAsync(
                     "Get-NetAdapter | Where-Object { $_.Status -eq 'Up' } | Set-DnsClientServerAddress -ResetServerAddresses");
                 DurumGuncelle(
-                    reset.Success ? "Etkin bağdaştırıcılar otomatik DNS (DHCP) ayarına sıfırlandı." : "DNS sıfırlanamadı.",
+                    LocalizationManager.Get(reset.Success ? "Status_DNS_ResetOk" : "Status_DNS_ResetFail"),
                     false,
                     !reset.Success);
                 return;
             }
 
             var adapterStates = JsonSerializer.Deserialize<Dictionary<string, string>>(json) ?? new();
-            DurumGuncelle("Önceki DNS ayarları geri yükleniyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_DNS_Undo_Working"), true);
 
             bool allOk = true;
             foreach (KeyValuePair<string, string> entry in adapterStates)
@@ -810,22 +855,20 @@ namespace ChaosBoostTweaker
 
             if (allOk) TweakBackupStore.RemoveBackup(tweakId);
             DurumGuncelle(
-                allOk ? "Önceki DNS ayarları geri yüklendi." : "Bazı ağ bağdaştırıcılarının DNS ayarı geri yüklenemedi.",
+                LocalizationManager.Get(allOk ? "Status_DNS_Undo_Ok" : "Status_DNS_Undo_Partial"),
                 false,
                 !allOk);
-        }, "DNS Geri Al");
+        }, "DNS Undo");
 
         private void BtnSMBv1_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
-            DurumGuncelle("SMBv1 özelliği kapatılıyor (DISM)...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_SMBv1_Working"), true);
             CommandResult result = await SystemCommandRunner.RunDismAsync(
                 "/online /Disable-Feature /FeatureName:SMB1Protocol /Quiet /NoRestart");
             DurumGuncelle(
                 result.Success
-                    ? (result.RebootRequired
-                        ? "SMBv1 kapatıldı (tam uygulanması için yeniden başlatma gerekiyor)."
-                        : "SMBv1 özelliği devre dışı bırakıldı.")
-                    : $"DISM işlemi başarısız oldu (çıkış kodu: {result.ExitCode}).",
+                    ? LocalizationManager.Get(result.RebootRequired ? "Status_SMBv1_OkReboot" : "Status_SMBv1_Ok")
+                    : LocalizationManager.Format("Status_SMBv1_Fail", result.ExitCode),
                 false,
                 !result.Success);
         }, "SMBv1");
@@ -838,7 +881,7 @@ namespace ChaosBoostTweaker
 
             bool ok = RegistryHelper.SetValue("HKCU", Win11ClassicMenuInprocPath, string.Empty, string.Empty, RegistryValueKind.String);
             DurumGuncelle(
-                ok ? "Windows 11 klasik sağ tık menüsü etkinleştirildi (Explorer'ı yenileyin)." : "Klasik sağ tık menüsü ayarı yazılamadı.",
+                LocalizationManager.Get(ok ? "Status_Win11Menu_Ok" : "Status_Win11Menu_Fail"),
                 false,
                 !ok);
         }
@@ -858,7 +901,7 @@ namespace ChaosBoostTweaker
             }
 
             DurumGuncelle(
-                ok ? "Modern Windows 11 sağ tık menüsü geri yüklendi (Explorer'ı yenileyin)." : "Klasik sağ tık menüsü geri alınamadı.",
+                LocalizationManager.Get(ok ? "Status_Win11Menu_Undo_Ok" : "Status_Win11Menu_Undo_Fail"),
                 false,
                 !ok);
         }
@@ -875,66 +918,65 @@ namespace ChaosBoostTweaker
             bool a = RegistryHelper.SetValue("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Hidden", 1, RegistryValueKind.DWord);
             bool b = RegistryHelper.SetValue("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", 0, RegistryValueKind.DWord);
             DurumGuncelle(
-                a && b ? "Gizli dosyalar ve dosya uzantıları görünür yapıldı." : "Explorer görünüm ayarları yazılamadı.",
+                LocalizationManager.Get(a && b ? "Status_ShowHidden_Ok" : "Status_ShowHidden_Fail"),
                 false,
                 !a || !b);
         }
 
         private void BtnShowHiddenGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("perf.show_hidden", "Gizli dosya ve uzantı ayarları", () =>
+            RestoreRegistryOnly("perf.show_hidden", LocalizationManager.Get("Name_ShowHidden"), () =>
                 RegistryHelper.SetValue("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "Hidden", 2, RegistryValueKind.DWord) &&
                 RegistryHelper.SetValue("HKCU", @"Software\Microsoft\Windows\CurrentVersion\Explorer\Advanced", "HideFileExt", 1, RegistryValueKind.DWord));
 
         private void BtnUwpBloat_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             if (MessageBox.Show(
-                    "Eşleşen Bing, People, Solitaire ve Zune UWP uygulama paketleri mevcut kullanıcıdan kaldırılacak. " +
-                    "Uygulama içi Geri Al yoktur; geri getirmek için Microsoft Store veya Geri Yükleme Noktası gerekir. Devam edilsin mi?",
-                    "UWP Uygulama Kaldırma Onayı",
+                    LocalizationManager.Get("Dialog_UWP_Body"),
+                    LocalizationManager.Get("Dialog_UWP_Title"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
-            DurumGuncelle("Seçili UWP paketleri kaldırılıyor...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_UWP_Working"), true);
             const string script =
                 "$patterns = @('*bing*', '*people*', '*solitaire*', '*zune*'); " +
                 "foreach ($p in $patterns) { Get-AppxPackage $p | Remove-AppxPackage -ErrorAction SilentlyContinue }";
             CommandResult result = await SystemCommandRunner.RunPowerShellAsync(script);
             DurumGuncelle(
-                result.Success ? "Seçili UWP paket kaldırma komutları tamamlandı." : "UWP paket kaldırma sırasında hata oluştu.",
+                LocalizationManager.Get(result.Success ? "Status_UWP_Ok" : "Status_UWP_Fail"),
                 false,
                 !result.Success);
-        }, "UWP Kaldırma");
+        }, "UWP Removal");
 
         // =========================================================
-        // 3. CEPHANELİK (WINGET + DOĞRULANMIŞ HARİCİ ARAÇLAR)
+        // 3. ARMORY (WINGET + VERIFIED EXTERNAL TOOLS)
         // =========================================================
         private async Task WingetKurAsync(string packageId)
         {
             if (_packageOpInProgress)
             {
-                DurumGuncelle("Başka bir paket kurulumu devam ediyor. Lütfen bekleyin.", true);
+                DurumGuncelle(LocalizationManager.Get("Status_PkgBusy"), true);
                 return;
             }
 
             _packageOpInProgress = true;
             try
             {
-                DurumGuncelle($"{packageId} kuruluyor (WinGet)...", true);
+                DurumGuncelle(LocalizationManager.Format("Status_Winget_Working", packageId), true);
                 WingetResult result = await SystemCommandRunner.RunWingetInstallAsync(packageId);
                 switch (result.Status)
                 {
                     case WingetInstallStatus.Installed:
-                        DurumGuncelle($"{packageId}: kurulum tamamlandı.", false);
+                        DurumGuncelle(LocalizationManager.Format("Status_Winget_Installed", packageId), false);
                         break;
                     case WingetInstallStatus.AlreadyUpToDate:
-                        DurumGuncelle($"{packageId}: zaten kurulu ve güncel.", false);
+                        DurumGuncelle(LocalizationManager.Format("Status_Winget_UpToDate", packageId), false);
                         break;
                     case WingetInstallStatus.NotAvailable:
-                        DurumGuncelle("WinGet (App Installer) bulunamadı. Microsoft Store'dan 'Uygulama Yükleyicisi'ni kurun.", false, true);
+                        DurumGuncelle(LocalizationManager.Get("Status_Winget_NotAvailable"), false, true);
                         break;
                     default:
-                        DurumGuncelle($"{packageId}: kurulum başarısız oldu (kod: {result.ExitCode}). Ayrıntı için günlüğe bakın.", false, true);
+                        DurumGuncelle(LocalizationManager.Format("Status_Winget_Failed", packageId, result.ExitCode), false, true);
                         break;
                 }
             }
@@ -944,14 +986,15 @@ namespace ChaosBoostTweaker
             }
         }
 
-        private async Task WingetBatchKurAsync(string batchName, string[] packageIds)
+        private async Task WingetBatchKurAsync(string batchNameKey, string[] packageIds)
         {
             if (_packageOpInProgress)
             {
-                DurumGuncelle("Başka bir paket kurulumu devam ediyor. Lütfen bekleyin.", true);
+                DurumGuncelle(LocalizationManager.Get("Status_PkgBusy"), true);
                 return;
             }
 
+            string batchName = LocalizationManager.Get(batchNameKey);
             _packageOpInProgress = true;
             int okCount = 0;
             int alreadyCount = 0;
@@ -961,12 +1004,12 @@ namespace ChaosBoostTweaker
                 for (int i = 0; i < packageIds.Length; i++)
                 {
                     string id = packageIds[i];
-                    DurumGuncelle($"{batchName} ({i + 1}/{packageIds.Length}): {id} işleniyor...", true);
+                    DurumGuncelle(LocalizationManager.Format("Status_Winget_BatchItem", batchName, i + 1, packageIds.Length, id), true);
                     WingetResult result = await SystemCommandRunner.RunWingetInstallAsync(id);
 
                     if (result.Status == WingetInstallStatus.NotAvailable)
                     {
-                        DurumGuncelle("WinGet (App Installer) bulunamadı. Kurulum durduruldu.", false, true);
+                        DurumGuncelle(LocalizationManager.Get("Status_Winget_NotAvailable"), false, true);
                         return;
                     }
 
@@ -976,7 +1019,7 @@ namespace ChaosBoostTweaker
                 }
 
                 DurumGuncelle(
-                    $"{batchName} tamamlandı: {okCount} kuruldu, {alreadyCount} zaten güncel, {failCount} başarısız.",
+                    LocalizationManager.Format("Status_Winget_BatchDone", batchName, okCount, alreadyCount, failCount),
                     false,
                     failCount > 0);
             }
@@ -989,27 +1032,27 @@ namespace ChaosBoostTweaker
         private void BtnTemelPaketKur_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
             if (MessageBox.Show(
-                    "7-Zip, Notepad++, Everything ve VLC sırayla WinGet ile kurulacak. Devam edilsin mi?",
-                    "ChaosBoost Tweaker - Temel Paket",
+                    LocalizationManager.Get("Dialog_EssentialPack_Body"),
+                    LocalizationManager.Get("Dialog_EssentialPack_Title"),
                     MessageBoxButton.YesNo,
                     MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
-            await WingetBatchKurAsync("Temel paket", new[]
+            await WingetBatchKurAsync("Batch_Essential", new[]
             {
                 "7zip.7zip",
                 "Notepad++.Notepad++",
                 "voidtools.Everything",
                 "VideoLAN.VLC"
             });
-        }, "Temel Paket");
+        }, "Essential Pack");
 
         private void BtnVCRedistKur_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(() =>
-            WingetBatchKurAsync("VC++ Redistributable", new[]
+            WingetBatchKurAsync("Batch_VCRedist", new[]
             {
                 "Microsoft.VCRedist.2015+.x64",
                 "Microsoft.VCRedist.2015+.x86"
-            }), "VC++ Kurulumu");
+            }), "VC++ Redistributable");
 
         private void BtnWinRarKur_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(() => WingetKurAsync("RARLab.WinRAR"), "WinRAR");
         private void Btn7ZipKur_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(() => WingetKurAsync("7zip.7zip"), "7-Zip");
@@ -1032,17 +1075,18 @@ namespace ChaosBoostTweaker
         {
             if (_packageOpInProgress)
             {
-                DurumGuncelle("Başka bir kurulum devam ediyor. Lütfen bekleyin.", true);
+                DurumGuncelle(LocalizationManager.Get("Status_PkgBusy"), true);
                 return;
             }
 
             ExternalToolSpec spec = ExternalToolsManifest.SplitWireTurkey;
-            string prompt =
-                $"{spec.DisplayName} v{spec.Version} ({spec.ApproximateSizeLabel}) isteğe bağlı bir üçüncü taraf araçtır (Geliştirici: {spec.Author}).\n\n" +
-                "Kurulum dosyası resmi GitHub sürümünden indirilecek, SHA-256 ile doğrulanacak ve sessiz kuruluma gönderilecektir. " +
-                "Eşleşmeyen dosya silinir ve çalıştırılmaz.\n\n" +
-                "Bu adım DPI yöntemini kendiliğinden açmaz; kurulum sonrası SplitWire arayüzünden siz seçersiniz. Devam edilsin mi?";
-            if (MessageBox.Show(prompt, "İsteğe Bağlı Üçüncü Taraf Araç - SplitWire-Turkey", MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
+            string prompt = LocalizationManager.Format(
+                "Dialog_SplitWire_Body",
+                spec.DisplayName,
+                spec.Version,
+                spec.ApproximateSizeLabel,
+                spec.Author);
+            if (MessageBox.Show(prompt, LocalizationManager.Get("Dialog_SplitWire_Title"), MessageBoxButton.YesNo, MessageBoxImage.Warning) != MessageBoxResult.Yes)
                 return;
 
             _packageOpInProgress = true;
@@ -1065,29 +1109,29 @@ namespace ChaosBoostTweaker
 
                 if (installResult.RebootRequired)
                 {
-                    DurumGuncelle("SplitWire-Turkey kuruldu. Değişikliklerin tamamlanması için sistemi yeniden başlatın.", false);
+                    DurumGuncelle(LocalizationManager.Get("Status_SplitWire_Reboot"), false);
                     return;
                 }
 
                 string? exePath = ExternalInstallerService.FindSplitWireExecutable();
                 if (exePath == null)
                 {
-                    DurumGuncelle("SplitWire-Turkey kuruldu; çalıştırılabilir konum otomatik bulunamadı. Başlat menüsünden açıp DPI yöntemini seçebilirsiniz.", false);
+                    DurumGuncelle(LocalizationManager.Get("Status_SplitWire_PathNotFound"), false);
                     return;
                 }
 
                 LaunchResult launch = ExternalInstallerService.LaunchApplication(exePath);
                 if (launch.Launched)
-                    DurumGuncelle("SplitWire-Turkey kuruldu ve açıldı. DPI yönteminizi uygulama içinden seçin.", false);
+                    DurumGuncelle(LocalizationManager.Get("Status_SplitWire_Opened"), false);
                 else if (launch.CancelledByUser)
-                    DurumGuncelle("SplitWire-Turkey kuruldu; açılış isteği kullanıcı tarafından iptal edildi (UAC).", false);
+                    DurumGuncelle(LocalizationManager.Get("Status_SplitWire_LaunchCancelled"), false);
                 else
-                    DurumGuncelle($"SplitWire-Turkey kuruldu ancak otomatik açılamadı: {launch.Error}", false, true);
+                    DurumGuncelle(LocalizationManager.Format("Status_SplitWire_LaunchFail", launch.Error ?? string.Empty), false, true);
             }
             catch (Exception ex)
             {
-                AppLogger.Error("SplitWire-Turkey indirme/kurulum hatası.", ex);
-                DurumGuncelle($"SplitWire-Turkey hatası: {ex.Message}", false, true);
+                AppLogger.Error("SplitWire-Turkey download/install error.", ex);
+                DurumGuncelle(LocalizationManager.Format("Status_SplitWire_Error", ex.Message), false, true);
             }
             finally
             {
@@ -1099,15 +1143,18 @@ namespace ChaosBoostTweaker
         {
             if (_packageOpInProgress)
             {
-                DurumGuncelle("Başka bir kurulum devam ediyor. Lütfen bekleyin.", true);
+                DurumGuncelle(LocalizationManager.Get("Status_PkgBusy"), true);
                 return;
             }
 
             ExternalToolSpec spec = ExternalToolsManifest.SoundVibe;
-            string prompt =
-                $"{spec.DisplayName} v{spec.Version} ({spec.ApproximateSizeLabel}) isteğe bağlı bir eşlikçi projedir (Geliştirici: {spec.Author}).\n\n" +
-                "Kurulum dosyası resmi GitHub sürümünden indirilecek, SHA-256 ile doğrulanacak ve kurulum sihirbazı açılacaktır. Devam edilsin mi?";
-            if (MessageBox.Show(prompt, "İsteğe Bağlı Araç - SoundVibe", MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
+            string prompt = LocalizationManager.Format(
+                "Dialog_SoundVibe_Body",
+                spec.DisplayName,
+                spec.Version,
+                spec.ApproximateSizeLabel,
+                spec.Author);
+            if (MessageBox.Show(prompt, LocalizationManager.Get("Dialog_SoundVibe_Title"), MessageBoxButton.YesNo, MessageBoxImage.Question) != MessageBoxResult.Yes)
                 return;
 
             _packageOpInProgress = true;
@@ -1119,8 +1166,8 @@ namespace ChaosBoostTweaker
             }
             catch (Exception ex)
             {
-                AppLogger.Error("SoundVibe indirme/kurulum hatası.", ex);
-                DurumGuncelle($"SoundVibe hatası: {ex.Message}", false, true);
+                AppLogger.Error("SoundVibe download/install error.", ex);
+                DurumGuncelle(LocalizationManager.Format("Status_SoundVibe_Error", ex.Message), false, true);
             }
             finally
             {
@@ -1129,28 +1176,28 @@ namespace ChaosBoostTweaker
         }, "SoundVibe");
 
         // =========================================================
-        // 4. LTSC MODÜLLERİ
+        // 4. LTSC MODULES
         // =========================================================
         private void BtnXboxKur_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(() =>
-            WingetBatchKurAsync("Xbox Oyun Hizmetleri", new[] { "9MV0B5HZVK9Z", "9NZKPSTSNW4P" }), "Xbox Hizmetleri");
+            WingetBatchKurAsync("Batch_Xbox", new[] { "9MV0B5HZVK9Z", "9NZKPSTSNW4P" }), "Xbox Services");
 
         private void BtnMsStore_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
-            DurumGuncelle("Microsoft Store kurulum komutu çalıştırılıyor (wsreset -i)...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Store_Working"), true);
             CommandResult result = await SystemCommandRunner.RunProcessAsync("wsreset.exe", "-i");
             DurumGuncelle(
                 result.Success
-                    ? "Microsoft Store kurulum komutu gönderildi. İşlemin arka planda tamamlanması birkaç dakika sürebilir."
-                    : $"Microsoft Store kurulum komutu başarısız oldu (kod: {result.ExitCode}).",
+                    ? LocalizationManager.Get("Status_Store_Ok")
+                    : LocalizationManager.Format("Status_Store_Fail", result.ExitCode),
                 false,
                 !result.Success);
         }, "Microsoft Store");
 
         private void BtnModernAppsKur_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(() =>
-            WingetBatchKurAsync("Modern Windows Araçları", new[] { "9WZDNCRFHVN5", "9MZ95KL8MR0L" }), "Modern Araçlar");
+            WingetBatchKurAsync("Batch_ModernApps", new[] { "9WZDNCRFHVN5", "9MZ95KL8MR0L" }), "Modern Windows Tools");
 
         private void BtnCodecKur_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(() =>
-            WingetBatchKurAsync("Medya Çözücüleri", new[] { "9N4WGH0Z6VHQ", "9N4D0MSV0403" }), "Medya Çözücüleri");
+            WingetBatchKurAsync("Batch_Codecs", new[] { "9N4WGH0Z6VHQ", "9N4D0MSV0403" }), "Media Extensions");
 
         private void BtnClassicPhoto_Click(object sender, RoutedEventArgs e)
         {
@@ -1163,47 +1210,43 @@ namespace ChaosBoostTweaker
 
             bool ok = RegistryHelper.SetValue("HKCR", keyPath, string.Empty, commandValue, RegistryValueKind.ExpandString);
             DurumGuncelle(
-                ok ? "Klasik Fotoğraf Görüntüleyici ilişkilendirmesi uygulandı; varsayılan uygulamaları kontrol edin." : "Klasik Fotoğraf Görüntüleyici ayarı yazılamadı.",
+                LocalizationManager.Get(ok ? "Status_ClassicPhoto_Ok" : "Status_ClassicPhoto_Fail"),
                 false,
                 !ok);
         }
 
         private void BtnClassicPhotoGeriAl_Click(object sender, RoutedEventArgs e) =>
-            RestoreRegistryOnly("ltsc.classic_photo_viewer", "Klasik Fotoğraf Görüntüleyici", () =>
+            RestoreRegistryOnly("ltsc.classic_photo_viewer", LocalizationManager.Get("Name_ClassicPhoto"), () =>
                 RegistryHelper.DeleteValue("HKCR", @"jpegfile\shell\open\command", string.Empty));
 
         private void BtnDirectPlay_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
-            DurumGuncelle("DirectPlay etkinleştiriliyor (DISM)...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_DirectPlay_Working"), true);
             CommandResult result = await SystemCommandRunner.RunDismAsync(
                 "/online /Enable-Feature /FeatureName:DirectPlay /All /Quiet /NoRestart");
             DurumGuncelle(
                 result.Success
-                    ? (result.RebootRequired
-                        ? "DirectPlay etkinleştirildi (yeniden başlatma gerekiyor)."
-                        : "DirectPlay etkinleştirildi.")
-                    : $"DirectPlay etkinleştirilemedi (DISM kodu: {result.ExitCode}).",
+                    ? LocalizationManager.Get(result.RebootRequired ? "Status_DirectPlay_OkReboot" : "Status_DirectPlay_Ok")
+                    : LocalizationManager.Format("Status_DirectPlay_Fail", result.ExitCode),
                 false,
                 !result.Success);
         }, "DirectPlay");
 
         private void BtnNet35_Click(object sender, RoutedEventArgs e) => RunGuardedAsync(async () =>
         {
-            DurumGuncelle(".NET Framework 3.5 yükleniyor (DISM)...", true);
+            DurumGuncelle(LocalizationManager.Get("Status_Net35_Working"), true);
             CommandResult result = await SystemCommandRunner.RunDismAsync(
                 "/online /Enable-Feature /FeatureName:NetFx3 /All /Quiet /NoRestart");
             DurumGuncelle(
                 result.Success
-                    ? (result.RebootRequired
-                        ? ".NET Framework 3.5 yüklendi (yeniden başlatma gerekiyor)."
-                        : ".NET Framework 3.5 yüklendi.")
-                    : $".NET Framework 3.5 yüklenemedi (DISM kodu: {result.ExitCode}). İnternet bağlantısını kontrol edin.",
+                    ? LocalizationManager.Get(result.RebootRequired ? "Status_Net35_OkReboot" : "Status_Net35_Ok")
+                    : LocalizationManager.Format("Status_Net35_Fail", result.ExitCode),
                 false,
                 !result.Success);
         }, ".NET Framework 3.5");
 
         // =========================================================
-        // 5. YARDIMCI METOTLAR
+        // 5. HELPERS
         // =========================================================
         private void ApplySingleDword(
             string tweakId,
@@ -1211,14 +1254,14 @@ namespace ChaosBoostTweaker
             string subKeyPath,
             string valueName,
             int targetValue,
-            string successMessage,
-            string errorMessage)
+            string successKey,
+            string errorKey)
         {
             TweakBackupStore.CaptureIfNotBackedUp(tweakId, s =>
                 TweakBackupStore.CaptureRegistryValue(s, hive, subKeyPath, valueName));
 
             bool ok = RegistryHelper.SetValue(hive, subKeyPath, valueName, targetValue, RegistryValueKind.DWord);
-            DurumGuncelle(ok ? successMessage : errorMessage, false, !ok);
+            DurumGuncelle(LocalizationManager.Get(ok ? successKey : errorKey), false, !ok);
         }
 
         private void RestoreRegistryOnly(string tweakId, string displayName, Func<bool> fallbackAction)
@@ -1228,7 +1271,7 @@ namespace ChaosBoostTweaker
                 bool ok = TweakBackupStore.RestoreRegistryAndKeys(snapshot);
                 if (ok) TweakBackupStore.RemoveBackup(tweakId);
                 DurumGuncelle(
-                    ok ? $"{displayName} önceki yedeğe döndürüldü." : $"{displayName} geri yüklenemedi.",
+                    LocalizationManager.Format(ok ? "Status_RestoreReg_Ok" : "Status_RestoreReg_Fail", displayName),
                     false,
                     !ok);
                 return;
@@ -1236,9 +1279,7 @@ namespace ChaosBoostTweaker
 
             bool fallbackOk = fallbackAction();
             DurumGuncelle(
-                fallbackOk
-                    ? $"Yedek bulunamadı; {displayName} varsayılan ayara döndürüldü."
-                    : $"{displayName} geri alınamadı.",
+                LocalizationManager.Format(fallbackOk ? "Status_RestoreReg_FallbackOk" : "Status_RestoreReg_FallbackFail", displayName),
                 false,
                 !fallbackOk);
         }

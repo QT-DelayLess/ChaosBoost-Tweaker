@@ -11,7 +11,7 @@ namespace ChaosBoostTweaker
         private static string? _resolvedDataDirectory;
 
         public static string AppVersion { get; } =
-            Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.1.0";
+            Assembly.GetExecutingAssembly().GetName().Version?.ToString(3) ?? "2.2.0";
 
         public static string TempRootDirectory { get; } =
             Path.Combine(Path.GetTempPath(), AppFolderName);
@@ -51,6 +51,7 @@ namespace ChaosBoostTweaker
 
         public static string LogFilePath => Path.Combine(DataDirectory, "ChaosBoost_Log.txt");
         public static string BackupFilePath => Path.Combine(DataDirectory, "TweakBackups.json");
+        public static string SettingsFilePath => Path.Combine(DataDirectory, "settings.json");
         public static string DownloadsDirectory => Path.Combine(DataDirectory, "Downloads");
         public static string StagingDirectory => Path.Combine(TempRootDirectory, "Staging");
 
