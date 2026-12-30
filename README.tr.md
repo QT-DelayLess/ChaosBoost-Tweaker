@@ -10,6 +10,8 @@
 
 Windows 10/11 sistem ayarlarını tek arayüzden yönetmek, WinGet ile günlük uygulamaları kurmak ve isteğe bağlı harici araçları **SHA-256 doğrulamalı** olarak indirmek için geliştirilmiş C# / WPF masaüstü aracı.
 
+> **Dil Desteği:** Sol menüde anlık çalışan yerleşik **`EN | TR`** dil değiştirici bulunur. İlk açılışta Windows arayüz dilini otomatik algılar (`tr` → Türkçe, aksi halde İngilizce) ve tercihinizi `settings.json` dosyasına kaydeder.
+
 ---
 
 ## Genel Bakış
@@ -20,6 +22,18 @@ ChaosBoost Tweaker; kayıt defteri politikaları, Windows hizmetleri, güç plan
 - Her donanımda veya Windows sürümünde FPS artışı, ping düşüşü ya da evrensel gecikme azalması **garanti etmez**.
 - Kullanıcı onayı olmadan sistem ayarlarını değiştirmez, üçüncü taraf yazılım kurmaz veya DPI aracı etkinleştirmez.
 - Edge kaldırma, UWP kaldırma veya DISM özellik değişiklikleri gibi geri alınması sistem düzeyinde olan işlemlerde tek tıkla geri alma **vadetmez**; bunların kapsamı aşağıda açıkça ayrılmıştır.
+
+<p align="center">
+  <img src="docs/screenshots/quick-tweaks-tr.png" alt="ChaosBoost Tweaker — Hızlı Ayarlar (Türkçe Arayüz)" width="880" />
+</p>
+
+---
+
+## Ekran Görüntüleri
+
+| Performans & Ağ | Cephanelik (WinGet & Harici Araçlar) | LTSC Modülleri |
+| :---: | :---: | :---: |
+| ![Performans & Ağ](docs/screenshots/performance-tr.png) | ![Cephanelik](docs/screenshots/armory-tr.png) | ![LTSC Modülleri](docs/screenshots/ltsc-tr.png) |
 
 ---
 
@@ -138,6 +152,7 @@ dotnet publish ChaosBoostTweaker.csproj -c Release -r win-x64 --self-contained t
 - **Yerel veri yolları:**
   - Günlük dosyası: `%LocalAppData%\ChaosBoostTweaker\ChaosBoost_Log.txt`
   - Otomatik yedek dosyası: `%LocalAppData%\ChaosBoostTweaker\TweakBackups.json`
+  - Arayüz dili tercihi: `%LocalAppData%\ChaosBoostTweaker\settings.json`
   - Doğrulanmış kurulum önbelleği: `%LocalAppData%\ChaosBoostTweaker\Downloads\`
   - Geçici indirme alanı: `%TEMP%\ChaosBoostTweaker\Staging\`
   - `%LocalAppData%` yazılamaz veya erişilemezse günlük ve veri dosyaları otomatik olarak `%TEMP%\ChaosBoostTweaker\` klasörüne yönlenir.

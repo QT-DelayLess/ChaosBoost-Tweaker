@@ -10,7 +10,7 @@
 
 A C# / WPF desktop utility for managing common Windows 10/11 system settings, installing everyday apps via WinGet, and fetching pinned optional tools with fail-closed SHA-256 verification.
 
-> **Note:** The desktop UI is currently in Turkish.
+> **Language Support:** Built-in dynamic **`EN | TR`** switcher in the left sidebar. On first launch it automatically matches your Windows UI language (`tr` → Turkish, otherwise English) and saves your choice to `settings.json`.
 
 ---
 
@@ -22,6 +22,18 @@ ChaosBoost Tweaker consolidates registry policies, service toggles, power plans,
 - It does **not** guarantee higher FPS, lower ping, or universal latency reductions across all hardware and Windows builds.
 - It does **not** silently modify system settings, install third-party software, or enable DPI tools without explicit user confirmation.
 - It does **not** promise one-click undo for destructive operations (such as Edge removal, UWP app removal, or DISM feature changes); those are separated and documented below.
+
+<p align="center">
+  <img src="docs/screenshots/quick-tweaks-en.png" alt="ChaosBoost Tweaker — Quick Tweaks (English UI)" width="880" />
+</p>
+
+---
+
+## Screenshots
+
+| Performance & Network | Armory (WinGet & External Tools) | LTSC Modules |
+| :---: | :---: | :---: |
+| ![Performance & Network](docs/screenshots/performance-en.png) | ![Armory](docs/screenshots/armory-en.png) | ![LTSC Modules](docs/screenshots/ltsc-en.png) |
 
 ---
 
@@ -140,6 +152,7 @@ dotnet publish ChaosBoostTweaker.csproj -c Release -r win-x64 --self-contained t
 - **Local storage paths:**
   - Log file: `%LocalAppData%\ChaosBoostTweaker\ChaosBoost_Log.txt`
   - Pre-change backup store: `%LocalAppData%\ChaosBoostTweaker\TweakBackups.json`
+  - UI language preference: `%LocalAppData%\ChaosBoostTweaker\settings.json`
   - Verified external installer cache: `%LocalAppData%\ChaosBoostTweaker\Downloads\`
   - Temporary staging path: `%TEMP%\ChaosBoostTweaker\Staging\`
   - If `%LocalAppData%` is unavailable or read-only, logging and data files automatically fall back to `%TEMP%\ChaosBoostTweaker\`.
