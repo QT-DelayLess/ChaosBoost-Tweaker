@@ -1,0 +1,115 @@
+name: Build & Release
+
+on:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*"
+      - "V*"
+  pull_request:
+    branches:
+      - main
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build & Validate (Release)
+    runs-on: windows-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Restore dependencies
+        run: dotnet restore ChaosBoostTweaker.csproj
+
+      - name: Build Release (warnings as errors)
+        run: dotnet build ChaosBoostTweaker.csproj -c Release --no-restore /warnaserror
+
+  release:
+    name: Publish Release & SHA-256 Checksums
+    needs: build
+    if: startsWith(github.ref, 'refs/tags/v') || startsWith(github.ref, 'refs/tags/V')
+    runs-on: windows-latest
+    permissions:
+      contents: write
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup .NET 8 SDK
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+
+      - name: Publish self-contained win-x64 binary
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $cleanVersion = $tag.TrimStart('v', 'V')
+          $versionArg = @()
+          if ($cleanVersion -match '^\d+\.\d+\.\d+') {
+            $versionArg = @("-p:Version=$cleanVersion")
+          }
+
+          dotnet restore ChaosBoostTweaker.csproj -r win-x64
+          dotnet publish ChaosBoostTweaker.csproj `
+            -c Release `
+            -r win-x64 `
+            --self-contained true `
+            -p:PublishSingleFile=true `
+            -p:IncludeNativeLibrariesForSelfExtract=true `
+            -p:DebugType=none `
+            -p:DebugSymbols=false `
+            --no-restore `
+            @versionArg `
+            -o dist/win-x64
+
+      - name: Package artifacts and generate SHA256SUMS.txt
+        shell: pwsh
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          New-Item -ItemType Directory -Force -Path dist/release | Out-Null
+
+          $exeName = "ChaosBoostTweaker.exe"
+          $zipName = "ChaosBoostTweaker-$tag-win-x64.zip"
+
+          Copy-Item "dist/win-x64/$exeName" "dist/release/$exeName" -Force
+          Compress-Archive -Path "dist/win-x64/$exeName" -DestinationPath "dist/release/$zipName" -Force
+
+          $checksumLines = @($exeName, $zipName) | ForEach-Object {
+            $hash = (Get-FileHash -Path "dist/release/$_" -Algorithm SHA256).Hash.ToLowerInvariant()
+            "$hash  $_"
+          }
+
+          [System.IO.File]::WriteAllLines("dist/release/SHA256SUMS.txt", $checksumLines, [System.Text.UTF8Encoding]::new($false))
+          Get-Content "dist/release/SHA256SUMS.txt"
+
+      - name: Create or update GitHub Release
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = $env:GITHUB_REF_NAME
+          $assets = @(
+            "dist/release/ChaosBoostTweaker.exe",
+            "dist/release/ChaosBoostTweaker-$tag-win-x64.zip",
+            "dist/release/SHA256SUMS.txt"
+          )
+
+          gh release view $tag *> $null
+          if ($LASTEXITCODE -eq 0) {
+            gh release upload $tag @assets --clobber
+          } else {
+            gh release create $tag @assets --title "ChaosBoost Tweaker $tag" --generate-notes
+          }
