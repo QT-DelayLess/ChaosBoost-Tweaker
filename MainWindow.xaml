@@ -1,7 +1,7 @@
 ﻿<Window x:Class="ChaosBoostTweaker.MainWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
-        Title="ChaosBoost Tweaker" Height="700" Width="1000"
+        Title="ChaosBoost Tweaker" Height="720" Width="1040"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen"
         MouseLeftButtonDown="Window_MouseLeftButtonDown">
@@ -18,10 +18,10 @@
             </Setter>
             <Setter Property="BorderBrush" Value="#77FFFFFF"/>
             <Setter Property="Foreground" Value="White"/>
-            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontSize" Value="13"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="Margin" Value="0,10,0,0"/>
-            <Setter Property="Height" Value="35"/>
+            <Setter Property="Margin" Value="0,6,0,0"/>
+            <Setter Property="Height" Value="34"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -47,7 +47,12 @@
             </Style.Triggers>
         </Style>
 
-        <!-- SoundVibe: sade pembe / Frutiger Aero vurgusu -->
+        <Style x:Key="SidebarButton" BasedOn="{StaticResource AeroButton}" TargetType="Button">
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Margin" Value="0,10,0,0"/>
+            <Setter Property="Height" Value="36"/>
+        </Style>
+
         <Style x:Key="SoundVibeButton" BasedOn="{StaticResource AeroButton}" TargetType="Button">
             <Setter Property="Foreground" Value="#FFF5FB"/>
             <Setter Property="Background">
@@ -67,14 +72,32 @@
         </Style>
 
         <Style x:Key="UndoButton" BasedOn="{StaticResource AeroButton}" TargetType="Button">
-            <Setter Property="Foreground" Value="#FF6666"/>
+            <Setter Property="Foreground" Value="#FF8080"/>
+        </Style>
+
+        <Style x:Key="DangerButton" BasedOn="{StaticResource AeroButton}" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="Background" Value="#88D92626"/>
+            <Setter Property="BorderBrush" Value="#AAFF5555"/>
+            <Style.Triggers>
+                <Trigger Property="IsMouseOver" Value="True">
+                    <Setter Property="Background" Value="#BBD92626"/>
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+
+        <Style x:Key="RowLabel" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="LightGray"/>
+            <Setter Property="FontSize" Value="15"/>
+            <Setter Property="VerticalAlignment" Value="Center"/>
+            <Setter Property="TextWrapping" Value="Wrap"/>
         </Style>
 
         <Style x:Key="InfoText" TargetType="TextBlock">
             <Setter Property="Foreground" Value="#88CCFF"/>
-            <Setter Property="FontSize" Value="16"/>
+            <Setter Property="FontSize" Value="15"/>
             <Setter Property="FontWeight" Value="Bold"/>
-            <Setter Property="Margin" Value="8,0,0,0"/>
+            <Setter Property="Margin" Value="8,0,12,0"/>
             <Setter Property="Cursor" Value="Help"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -92,7 +115,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="ToolTip">
                         <Border Background="{TemplateBinding Background}" BorderBrush="{TemplateBinding BorderBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="6" Padding="12">
-                            <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" MaxWidth="300" FontSize="14"/>
+                            <TextBlock Text="{TemplateBinding Content}" TextWrapping="Wrap" MaxWidth="340" FontSize="13"/>
                         </Border>
                     </ControlTemplate>
                 </Setter.Value>
@@ -132,22 +155,38 @@
                 <ColumnDefinition Width="*"/>
             </Grid.ColumnDefinitions>
 
+            <!-- Sol Menü -->
             <Border Grid.Column="0" Background="#20FFFFFF" CornerRadius="15,0,0,15" BorderBrush="#33FFFFFF" BorderThickness="0,0,1,0">
-                <StackPanel Margin="15">
-                    <TextBlock Text="ChaosBoost" Foreground="White" FontSize="30" FontWeight="ExtraBold" Margin="0,20,0,10" HorizontalAlignment="Center">
-                        <TextBlock.Effect>
-                            <DropShadowEffect Color="Black" BlurRadius="5" Opacity="0.5" Direction="320"/>
-                        </TextBlock.Effect>
-                    </TextBlock>
-                    <TextBlock Text="SİSTEM YÖNETİCİSİ" Foreground="#AAAAAA" FontSize="12" FontWeight="Bold" Margin="0,0,0,30" HorizontalAlignment="Center"/>
+                <Grid Margin="15">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
 
-                    <Button Content="⚙ Hızlı Ayarlar" Style="{StaticResource AeroButton}" Click="MenuHizliAyarlar_Click"/>
-                    <Button Content="⚡ Performans &amp; Ağ" Style="{StaticResource AeroButton}" Click="MenuPerformans_Click"/>
-                    <Button Content="📦 Cephanelik" Style="{StaticResource AeroButton}" Click="MenuCephanelik_Click"/>
-                    <Button Content="🛠 LTSC Modülleri" Style="{StaticResource AeroButton}" Click="MenuLTSC_Click"/>
-                </StackPanel>
+                    <StackPanel Grid.Row="0">
+                        <TextBlock Text="ChaosBoost" Foreground="White" FontSize="30" FontWeight="ExtraBold" Margin="0,20,0,6" HorizontalAlignment="Center">
+                            <TextBlock.Effect>
+                                <DropShadowEffect Color="Black" BlurRadius="5" Opacity="0.5" Direction="320"/>
+                            </TextBlock.Effect>
+                        </TextBlock>
+                        <TextBlock x:Name="TxtVersion" Text="SİSTEM YÖNETİCİSİ • v2.1.0" Foreground="#AAAAAA" FontSize="11" FontWeight="Bold" Margin="0,0,0,28" HorizontalAlignment="Center"/>
+
+                        <Button Content="⚙ Hızlı Ayarlar" Style="{StaticResource SidebarButton}" Click="MenuHizliAyarlar_Click"/>
+                        <Button Content="⚡ Performans &amp; Ağ" Style="{StaticResource SidebarButton}" Click="MenuPerformans_Click"/>
+                        <Button Content="📦 Cephanelik" Style="{StaticResource SidebarButton}" Click="MenuCephanelik_Click"/>
+                        <Button Content="🛠 LTSC Modülleri" Style="{StaticResource SidebarButton}" Click="MenuLTSC_Click"/>
+                    </StackPanel>
+
+                    <StackPanel Grid.Row="1" Margin="0,12,0,4">
+                        <Separator Background="#22FFFFFF" Margin="0,0,0,8"/>
+                        <Button Content="📂 Günlük &amp; Yedek" Style="{StaticResource AeroButton}" Foreground="#BBBBBB" FontSize="12" Height="32"
+                                ToolTip="ChaosBoost_Log.txt ve TweakBackups.json dosyalarının bulunduğu klasörü açar."
+                                Click="BtnOpenDataFolder_Click"/>
+                    </StackPanel>
+                </Grid>
             </Border>
 
+            <!-- Ana İçerik -->
             <Grid Grid.Column="1">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -155,8 +194,9 @@
                     <RowDefinition Height="45"/>
                 </Grid.RowDefinitions>
 
-                <Button Grid.Row="0" Content="✕" Width="40" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top" 
-                        Background="Transparent" Foreground="#BBBBBB" FontSize="18" FontWeight="Bold" BorderThickness="0" Margin="10" Click="KapatButonu_Click" Cursor="Hand" Panel.ZIndex="99">
+                <Button Grid.Row="0" Content="✕" Width="40" Height="40" HorizontalAlignment="Right" VerticalAlignment="Top"
+                        Background="Transparent" Foreground="#BBBBBB" FontSize="18" FontWeight="Bold" BorderThickness="0" Margin="10,10,10,0"
+                        Click="KapatButonu_Click" Cursor="Hand" Panel.ZIndex="99">
                     <Button.Style>
                         <Style TargetType="Button">
                             <Setter Property="Template">
@@ -178,485 +218,650 @@
                     </Button.Style>
                 </Button>
 
-                <Grid Grid.Row="1" Margin="30,10,30,10">
+                <Grid Grid.Row="1" Margin="30,4,30,10">
+                    <!-- PANEL 1: HIZLI AYARLAR -->
                     <Grid x:Name="PanelHizliAyarlar" Visibility="Visible">
-                        <StackPanel>
-                            <TextBlock Text="Sistem Optimizasyonu" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"/>
-                            <TextBlock Text="Windows servislerini, gizlilik tercihlerini ve sistem ayarlarını yönetin." Foreground="#AAAAAA" FontSize="14" Margin="0,0,0,15"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" Height="480" PanningMode="VerticalOnly">
-                                <StackPanel Margin="0,0,15,0">
-                                    <Grid Margin="0,0,0,25">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Sistem Geri Yükleme Noktası Oluştur" Foreground="#FFD700" FontSize="16" FontWeight="Bold"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Sistem Koruması etkinse bir geri yükleme noktası oluşturur. Kişisel dosyalar için tam yedek yerine geçmez."/>
-                                        </StackPanel>
-                                        <Button Content="OLUŞTUR" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnRestorePoint_Click"/>
-                                    </Grid>
-
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Windows Telemetri ve Veri Toplamayı Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Tanılama verisi ilkesini yapılandırır ve DiagTrack hizmetini kapatmayı dener. Etki Windows sürümüne göre değişir."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnTelemetriGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnTelemetriKapat_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Başlat Menüsü Bing Aramasını Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Başlat menüsünde web arama önerilerini sınırlandırmaya yönelik kayıt defteri ayarlarını uygular."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnBingGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnBingKapat_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Cortana'yı Devre Dışı Bırak" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Cortana için ilgili Windows politikasını yapılandırır. Destek sürüme göre değişir."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnCortanaGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnCortanaKapat_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Reklam Kimliğini (Ad ID) Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Windows'un kişiselleştirilmiş reklam takibini engeller."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnAdIdGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnAdIdKapat_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Windows Hata Bildirimini (WER) Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Windows Hata Bildirimi politikasını devre dışı bırakacak şekilde ayarlar."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnWERGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnWERKapat_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Windows Konum Hizmeti İlkesini Yapılandır" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Sistem genelindeki konum erişim politikasını değiştirir. Konuma ihtiyaç duyan uygulamalar etkilenebilir."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnKonumGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnKonumKapat_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Windows Update Hizmetini Devre Dışı Bırak (Riskli)" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Otomatik güncelleme ilkesini değiştirir ve Update hizmetini durdurmayı dener. Güvenlik yamaları gecikebilir."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnUpdateGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnUpdateKapat_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Klasik Not Defteri Hakkında (Güvenli)" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Riskli IFEO/uygulama kaldırma yöntemi kullanılmaz; klasik sürüm sınırlamaları açıklanır."/>
-                                        </StackPanel>
-                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
-                                            <Button Content="STORE’DA AÇ" Width="100" Style="{StaticResource UndoButton}" Margin="0,10,10,0" Click="BtnClassicNotepadGeriAl_Click"/>
-                                            <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnClassicNotepad_Click"/>
-                                        </StackPanel>
-                                    </Grid>
-
-                                    <Grid Margin="0,0,0,25">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Microsoft Edge Tarayıcısını Kaldır" Foreground="#FF4444" FontSize="16" FontWeight="Bold"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Kullanıcı onayıyla Edge kaldırma komutunu dener. Başarı garanti değildir; Windows özellikleri etkilenebilir."/>
-                                        </StackPanel>
-                                        <Button Content="KALDIR" Width="90" HorizontalAlignment="Right" Foreground="White" Background="#88FF0000" BorderBrush="#AAFF3333" Cursor="Hand" Click="BtnEdgeSil_Click">
-                                            <Button.Template>
-                                                <ControlTemplate TargetType="Button">
-                                                    <Border Background="{TemplateBinding Background}" CornerRadius="6" BorderThickness="1" BorderBrush="{TemplateBinding BorderBrush}">
-                                                        <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                    </Border>
-                                                </ControlTemplate>
-                                            </Button.Template>
-                                        </Button>
-                                    </Grid>
-
-                                    <Separator Background="#33FFFFFF" Margin="0,0,0,15"/>
-                                    <Button Content="♻ Explorer'ı Yeniden Başlat (Değişiklikleri Uygula)" Width="350" HorizontalAlignment="Center" Foreground="#88CCFF" Style="{StaticResource AeroButton}" Click="BtnExplorerYenile_Click"/>
-                                </StackPanel>
-                            </ScrollViewer>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="Sistem Optimizasyonu" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBlock Text="Windows servislerini, gizlilik tercihlerini ve sistem politikalarını yönetin." Foreground="#AAAAAA" FontSize="13" Margin="0,0,0,10"/>
                         </StackPanel>
+
+                        <Border Grid.Row="1" Background="#1688CCFF" BorderBrush="#4488CCFF" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                            <TextBlock Foreground="#D6EAFF" FontSize="12" TextWrapping="Wrap"
+                                       Text="Geri alınabilir ayarlarda uygulama öncesi mevcut durum otomatik olarak TweakBackups.json dosyasına yedeklenir. 'Geri Yükleme Noktası / Manuel' olarak işaretlenen işlemler için önce geri yükleme noktası oluşturun."/>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                            <StackPanel Margin="0,0,14,10">
+                                <Grid Margin="0,0,0,18">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Sistem Geri Yükleme Noktası Oluştur" Foreground="#FFD700" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Sistem Koruması etkinse bir geri yükleme noktası oluşturur. Kişisel dosyalar için tam yedek yerine geçmez."/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="OLUŞTUR" Width="96" Style="{StaticResource AeroButton}" Click="BtnRestorePoint_Click"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Windows Telemetri ve Veri Toplamayı Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). AllowTelemetry ilkesini ayarlar ve DiagTrack hizmetini devre dışı bırakır."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnTelemetriGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnTelemetriKapat_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Başlat Menüsü Bing Aramasını Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Başlat menüsünde web arama önerilerini sınırlandırır."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnBingGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnBingKapat_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Cortana'yı Devre Dışı Bırak" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). AllowCortana ilkesini yapılandırır; destek Windows sürümüne göre değişir."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnCortanaGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnCortanaKapat_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Reklam Kimliğini (Ad ID) Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Kişiselleştirilmiş reklam kimliği izlemesini kapatır."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnAdIdGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnAdIdKapat_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Windows Hata Bildirimini (WER) Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Windows Hata Bildirimi politikasını devre dışı bırakır."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnWERGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnWERKapat_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Windows Konum Hizmeti İlkesini Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Sistem genelindeki konum ilkesini değiştirir."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnKonumGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnKonumKapat_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Windows Update Hizmetini Devre Dışı Bırak (Riskli)" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Otomatik güncelleme ilkesini ve wuauserv hizmetini kapatır; güvenlik yamaları gecikebilir."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnUpdateGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnUpdateKapat_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Klasik Not Defteri Hakkında (Bilgilendirme)" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Sistemde değişiklik yapmaz. Riskli IFEO/kaldırma yöntemleri yerine güvenli seçenekleri açıklar."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="STORE'DA AÇ" Width="96" Style="{StaticResource AeroButton}" Foreground="#88CCFF" Margin="0,6,8,0" Click="BtnClassicNotepadGeriAl_Click"/>
+                                        <Button Content="BİLGİ" Width="80" Style="{StaticResource AeroButton}" Click="BtnClassicNotepad_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,18">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Microsoft Edge Tarayıcısını Kaldır (Geri Yükleme Noktası / Manuel)" Foreground="#FF6666" FontSize="15" FontWeight="Bold" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi Geri Al yoktur. WebView2/Windows bileşenlerini etkileyebilir; başarı bölge ve politika ayarlarına bağlıdır."/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="KALDIR" Width="96" Style="{StaticResource DangerButton}" Click="BtnEdgeSil_Click"/>
+                                </Grid>
+
+                                <Separator Background="#33FFFFFF" Margin="0,0,0,12"/>
+                                <Button Content="♻ Explorer'ı Yeniden Başlat (Değişiklikleri Uygula)" Width="360" HorizontalAlignment="Center" Foreground="#88CCFF" Style="{StaticResource AeroButton}" Click="BtnExplorerYenile_Click"/>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
 
+                    <!-- PANEL 2: PERFORMANS & AĞ -->
                     <Grid x:Name="PanelPerformans" Visibility="Hidden">
-                        <StackPanel>
-                            <TextBlock Text="Performans ve Ağ Seçenekleri" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"/>
-                            <TextBlock Text="Güç planlarını, oyun tercihlerini ve ağ yapılandırmalarını yönetin." Foreground="#AAAAAA" FontSize="14" Margin="0,0,0,15"/>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" Height="480" PanningMode="VerticalOnly">
-                                <StackPanel Margin="0,0,15,0">
-                                    <TextBlock Text="DONANIM VE OYUN" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,10,0,10"/>
-
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Nihai Performans Güç Planını Aç" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Ultimate Performance güç planını oluşturmaya ve etkinleştirmeye çalışır. Her cihazda desteklenmez."/>
-                                        </StackPanel>
-                                        <Button Content="AKTİF ET" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnUltimatePower_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="VBS ve Memory Integrity Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="VBS ve Windows hiper yöneticisinin başlatılmasını etkileyen ayarları değiştirir. WSL2/Hyper-V etkilenebilir."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnVBS_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Xbox Game DVR ve Game Bar Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Game DVR kayıt defteri ve politika ayarlarını değiştirir. Game Bar uygulamasını tamamen kaldırmaz."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnXboxDVR_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Hibrit Uyku ve Hazırda Beklet (Hibernate) Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Hazırda bekletmeyi ve Hızlı Başlatma kullanımını kapatır; hiberfil.sys dosyasının kapladığı alanı boşaltabilir."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnHibernate_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Fare İvmesini (Acceleration) Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Windows fare işaretçisi ivmesi ayarlarını değiştirir. Oyunlar ham fare girdisi kullanabilir."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnMouseAccel_Click"/>
-                                    </Grid>
-
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Yapışkan Tuşları (Sticky Keys) Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Yapışkan Tuşlar ve ilgili erişilebilirlik kısayollarının etkinleşme davranışını değiştirir."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnStickyKeys_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Tam Ekran İyileştirmelerini Kapat (FSO)" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Windows tam ekran optimizasyonu kayıt defteri ayarlarını değiştirir. Her oyunda gecikme azalması garanti edilmez."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnFSO_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="SysMain (Superfetch) Hizmetini Durdur" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="SysMain önbellekleme hizmetini devre dışı bırakır. Performans etkisi donanım ve kullanım senaryosuna bağlıdır."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnSysMain_Click"/>
-                                    </Grid>
-
-                                    <TextBlock Text="AĞ VE SİBER GÜVENLİK" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,15,0,10"/>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Ağ Gecikmesini (Network Throttling) Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Multimedia SystemProfile altındaki NetworkThrottlingIndex değerini değiştirir. Ping düşüşü garanti edilmez."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnNetThrottling_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Cloudflare DNS'e Geç (1.1.1.1)" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Etkin ağ bağdaştırıcılarının DNS sunucularını Cloudflare (1.1.1.1 / 1.0.0.1) olarak ayarlar."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnDNS_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="WannaCry Açığını (SMBv1) Kapat" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="SMBv1 protokolünü devre dışı bırakmayı dener. Eski cihazlarla dosya paylaşımı etkilenebilir."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnSMBv1_Click"/>
-                                    </Grid>
-
-                                    <TextBlock Text="SİSTEM GÖRÜŞÜ VE TEMİZLİK" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,15,0,10"/>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Windows 11 Klasik Sağ Tık Menüsü" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Windows 11 için klasik bağlam menüsüyle ilgili kayıt defteri ayarını uygular."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnWin11Menu_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Dosya Uzantılarını ve Gizli Dosyaları Göster" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Gizli dosyaları ve bilinen dosya türlerinin uzantılarını görünür yapar."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnShowHidden_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                            <TextBlock Text="Seçili Ön Yüklü UWP Uygulamalarını Kaldır" Foreground="LightGray" FontSize="16"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Bing, People, Solitaire ve Zune eşleşen kullanıcı uygulama paketlerini kaldırmayı dener."/>
-                                        </StackPanel>
-                                        <Button Content="SİL" Width="90" HorizontalAlignment="Right" Style="{StaticResource UndoButton}" Click="BtnUwpBloat_Click"/>
-                                    </Grid>
-                                </StackPanel>
-                            </ScrollViewer>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="Performans ve Ağ Seçenekleri" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBlock Text="Güç planlarını, oyun tercihlerini ve ağ yapılandırmalarını yönetin." Foreground="#AAAAAA" FontSize="13" Margin="0,0,0,10"/>
                         </StackPanel>
+
+                        <Border Grid.Row="1" Background="#1688CCFF" BorderBrush="#4488CCFF" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                            <TextBlock Foreground="#D6EAFF" FontSize="12" TextWrapping="Wrap"
+                                       Text="GERİ AL düğmesi olan ayarların önceki durumu TweakBackups.json içine otomatik kaydedilir. SMBv1 ve UWP kaldırma işlemleri geri yükleme noktası veya manuel yeniden kurulum gerektirir."/>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                            <StackPanel Margin="0,0,14,10">
+                                <TextBlock Text="DONANIM VE OYUN" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,4,0,8"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Nihai Performans Güç Planını Aç" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Önceki etkin güç planı GUID'ini saklar."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnUltimatePowerGeriAl_Click"/>
+                                        <Button Content="AKTİF ET" Width="80" Style="{StaticResource AeroButton}" Click="BtnUltimatePower_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="VBS ve Memory Integrity Kapat (Riskli)" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli, yeniden başlatma gerekir). WSL2/Hyper-V ve güvenlik özelliklerini etkileyebilir."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnVBSGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnVBS_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Xbox Game DVR ve Game Bar Kaydını Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Game DVR kayıt defteri ve ilke ayarlarını değiştirir."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnXboxDVRGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnXboxDVR_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Hibrit Uyku ve Hazırda Beklet (Hibernate) Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). HibernateEnabled değerini yedekler ve powercfg -h off/on uygular."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnHibernateGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnHibernate_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Fare İvmesini (Acceleration) Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). MouseSpeed ve eşik değerlerini önceki REG_SZ değerlerine döndürür."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnMouseAccelGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnMouseAccel_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Yapışkan Tuşları (Sticky Keys) Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Erişilebilirlik kısayolu bayraklarını yedekleyip günceller."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnStickyKeysGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnStickyKeys_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Tam Ekran İyileştirmelerini Kapat (FSO)" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). GameConfigStore FSE değerlerini yedekleyip günceller."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnFSOGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnFSO_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="SysMain (Superfetch) Hizmetini Durdur" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Önceki hizmet başlangıç türünü saklayıp geri yükler."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnSysMainGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnSysMain_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <TextBlock Text="AĞ VE GÜVENLİK" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,14,0,8"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Ağ Gecikmesini (Network Throttling) Kapat" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). NetworkThrottlingIndex değerini yedekleyip günceller."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnNetThrottlingGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnNetThrottling_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Cloudflare DNS'e Geç (1.1.1.1 / 1.0.0.1)" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Aktif bağdaştırıcıların önceki statik DNS veya DHCP durumunu kaydeder."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnDNSGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnDNS_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="SMBv1 Protokolünü Kapat (Manuel Geri Dönüş)" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi Geri Al yoktur. DISM ile kapatılır; gerekirse 'Windows Özelliklerini Aç/Kapat' veya Geri Yükleme Noktası ile döndürülür."/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="UYGULA" Width="96" Style="{StaticResource AeroButton}" Click="BtnSMBv1_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="SİSTEM GÖRÜNÜMÜ VE TEMİZLİK" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,14,0,8"/>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Windows 11 Klasik Sağ Tık Menüsü" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Değişiklik sonrası Explorer'ı yeniden başlatın."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnWin11MenuGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnWin11Menu_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Dosya Uzantılarını ve Gizli Dosyaları Göster" Style="{StaticResource RowLabel}"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). Hidden ve HideFileExt değerlerini yedekleyip günceller."/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnShowHiddenGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnShowHidden_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,10">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <TextBlock Text="Seçili Ön Yüklü UWP Uygulamalarını Kaldır (Geri Yükleme Noktası / Manuel)" Foreground="#FF8888" FontSize="15" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                        <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi Geri Al yoktur. Bing, People, Solitaire ve Zune paketlerini kaldırır; geri getirmek için Microsoft Store gerekir."/>
+                                    </StackPanel>
+                                    <Button Grid.Column="1" Content="SİL" Width="96" Style="{StaticResource DangerButton}" Click="BtnUwpBloat_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
 
+                    <!-- PANEL 3: CEPHANELİK -->
                     <Grid x:Name="PanelCephanelik" Visibility="Hidden">
-                        <StackPanel>
-                            <TextBlock Text="Uygulama Cephaneliği" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"/>
-                            <TextBlock Text="Format sonrası ihtiyaç duyduğunuz uygulamaları tek noktadan kurun." Foreground="#AAAAAA" FontSize="14" Margin="0,0,0,20"/>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" Height="480" PanningMode="VerticalOnly">
-                                <StackPanel Margin="0,0,15,0">
-                                    <Border Background="#1B88CCFF" BorderBrush="#4488CCFF" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,15">
-                                        <StackPanel>
-                                            <TextBlock Text="HIZLI BAŞLANGIÇ" Foreground="#88CCFF" FontSize="14" FontWeight="Bold"/>
-                                            <TextBlock Text="7-Zip, Notepad++, Everything ve VLC'yi onayınızla sırayla kurar." Foreground="LightGray" FontSize="12" TextWrapping="Wrap" Margin="0,6,0,4"/>
-                                            <Button Content="TEMEL PAKETİ KUR" Width="160" HorizontalAlignment="Left" Style="{StaticResource AeroButton}" Click="BtnTemelPaketKur_Click"/>
-                                        </StackPanel>
-                                    </Border>
-                                    <TextBlock Text="OLMAZSA OLMAZ BİLEŞENLER" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,10,0,10"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Visual C++ Redistributable (Tümü)" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Microsoft Visual C++ 2015 ve sonrası için x86/x64 çalışma zamanı paketlerini kurar."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnVCRedistKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="DirectX End-User Runtime" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Eski oyunlar için gereken bazı DirectX çalışma zamanı bileşenlerini kurmayı dener."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnDirectXKur_Click"/>
-                                    </Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                                    <TextBlock Text="ARŞİV &amp; SIKIŞTIRMA" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,15,0,10"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="WinRAR" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="RAR arşivleri için yaygın kullanılan ticari yazılım. Deneme/lisans koşulları geçerlidir."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnWinRarKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="7-Zip (Açık Kaynak)" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Ücretsiz ve açık kaynaklı arşiv yöneticisi. ZIP, 7z ve RAR açma dahil yaygın biçimleri destekler."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="Btn7ZipKur_Click"/>
-                                    </Grid>
-
-                                    <TextBlock Text="TEMEL &amp; HAFİF ARAÇLAR" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,10,0,10"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Notepad++" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Standart not defteri yerine çok daha yetenekli ve hafif metin düzenleyicidir."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnNotepadKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Everything" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Dosya adlarını indeksleyerek hızlı arama sağlayan Windows masaüstü uygulaması."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnEverythingKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="SumatraPDF" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="PDF ve çeşitli e-kitap biçimlerini destekleyen hafif belge görüntüleyicisi."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnSumatraKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="ShareX" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Ekran görüntüsü alma, düzenleme ve paylaşma işlevleri sunan açık kaynaklı araç."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnShareXKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="ImageGlass" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Yaygın görüntü dosyası biçimlerini destekleyen alternatif görüntüleyici."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnImageGlassKur_Click"/>
-                                    </Grid>
-
-                                    <TextBlock Text="MÜZİK &amp; VİDEO" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,15,0,10"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Spotify" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Müzik ve podcast oynatıcısı. Kullanımı Spotify hesabı gerektirebilir."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnSpotifyKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="VLC Media Player" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Açık kaynaklı video ve ses oynatıcısı."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnVLCKur_Click"/>
-                                    </Grid>
-
-                                    <TextBlock Text="İLETİŞİM &amp; İNTERNET" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,10,0,10"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Discord" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Oyuncular ve topluluklar için standart iletişim platformudur."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnDiscordKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Telegram Desktop" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Çoklu cihaz ve masaüstü desteği olan mesajlaşma uygulaması."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnTelegramKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="qBittorrent" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Açık kaynaklı, reklamsız BitTorrent istemcisi."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnQbitKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="SplitWire-Turkey (DPI)" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Resmi SplitWire 1.5.7 kurulum paketini SHA-256 doğrulamasıyla indirir, onayınızdan sonra otomatik kurar ve açmayı dener. DPI yöntemi SplitWire içinden ayrıca seçilir; ağ ayarları izinsiz değiştirilmez."/>
-                                        </StackPanel>
-                                        <Button Content="KUR &amp; AÇ" Width="100" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnSplitWireKur_Click"/>
-                                    </Grid>
-
-
-                                    <TextBlock Text="GELİŞTİRİCİ &amp; WINDOWS ARAÇLARI" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,15,0,10"/>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Git for Windows" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Git sürüm kontrol aracını kurar."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnGitKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Visual Studio Code" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Kod editörü. Visual Studio IDE yerine geçmez."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnVSCodeKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,10">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Microsoft PowerToys" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Microsoft tarafından geliştirilen Windows üretkenlik araçları."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnPowerToysKur_Click"/>
-                                    </Grid>
-                                    <TextBlock Text="CHAOSBOOST PROJELERİ" Foreground="#FF5555" FontSize="14" FontWeight="Bold" Margin="0,15,0,10"/>
-                                    <Border Background="#1FDD73AE" BorderBrush="#448D426B" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,3,0,10">
-                                        <Grid>
-                                            <Grid.ColumnDefinitions>
-                                                <ColumnDefinition Width="*"/>
-                                                <ColumnDefinition Width="Auto"/>
-                                            </Grid.ColumnDefinitions>
-                                            <StackPanel Grid.Column="0">
-                                                <TextBlock Text="✦ SoundVibe" Foreground="#FFC1DD" FontSize="17" FontWeight="SemiBold"/>
-                                                <TextBlock Text="ChaosBoost geliştiricisinden • Frutiger Aero müzik oynatıcı" Foreground="#DDB3CD" FontSize="11" TextWrapping="Wrap" Margin="0,4,5,0"/>
-                                            </StackPanel>
-                                            <Button Grid.Column="1" Content="İNDİR" Width="100" VerticalAlignment="Center" Style="{StaticResource SoundVibeButton}" ToolTip="Resmi SoundVibe v1.0 kurulum dosyasını SHA-256 doğrulamasıyla indirir ve kurulumu başlatır." Click="BtnSoundVibeIndir_Click"/>
-                                        </Grid>
-                                    </Border>
-                                </StackPanel>
-                            </ScrollViewer>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,10">
+                            <TextBlock Text="Uygulama Cephaneliği" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBlock Text="Format sonrası uygulamaları WinGet ile kurun veya SHA-256 doğrulamalı isteğe bağlı araçlara erişin." Foreground="#AAAAAA" FontSize="13"/>
                         </StackPanel>
+
+                        <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                            <StackPanel Margin="0,0,14,10">
+                                <Border Background="#1B88CCFF" BorderBrush="#4488CCFF" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,0,14">
+                                    <StackPanel>
+                                        <TextBlock Text="HIZLI BAŞLANGIÇ" Foreground="#88CCFF" FontSize="13" FontWeight="Bold"/>
+                                        <TextBlock Text="7-Zip, Notepad++, Everything ve VLC'yi onayınızla sırayla kurar (WinGet)." Foreground="LightGray" FontSize="12" TextWrapping="Wrap" Margin="0,4,0,4"/>
+                                        <Button Content="TEMEL PAKETİ KUR" Width="170" HorizontalAlignment="Left" Style="{StaticResource AeroButton}" Click="BtnTemelPaketKur_Click"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <TextBlock Text="ÇALIŞMA ZAMANI BİLEŞENLERİ" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,6,0,8"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Visual C++ Redistributable (x64 &amp; x86)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Microsoft Visual C++ 2015+ çalışma zamanı paketlerini WinGet ile kurar."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnVCRedistKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="DirectX End-User Runtime" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Eski oyunlar için gereken DirectX çalışma zamanı bileşenlerini kurar."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnDirectXKur_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="ARŞİV &amp; SIKIŞTIRMA" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,10,0,8"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="WinRAR" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="RAR arşivleri için yaygın kullanılan ticari yazılım. Lisans/deneme koşulları geçerlidir."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnWinRarKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="7-Zip (Açık Kaynak)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Ücretsiz ve açık kaynaklı arşiv yöneticisi."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="Btn7ZipKur_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="TEMEL &amp; HAFİF ARAÇLAR" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,10,0,8"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Notepad++" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Hafif ve gelişmiş metin/kod düzenleyici."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnNotepadKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Everything" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Dosya adlarını indeksleyerek anlık arama yapan yardımcı araç."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnEverythingKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="SumatraPDF" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="PDF ve e-kitap biçimleri için hafif görüntüleyici."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnSumatraKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="ShareX" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Açık kaynaklı ekran görüntüsü ve paylaşım aracı."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnShareXKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="ImageGlass" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Alternatif açık kaynaklı görsel görüntüleyici."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnImageGlassKur_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="MÜZİK &amp; VİDEO" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,10,0,8"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Spotify" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Müzik ve podcast oynatıcısı."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnSpotifyKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="VLC Media Player" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Açık kaynaklı medya oynatıcısı."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnVLCKur_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="İLETİŞİM &amp; İNTERNET" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,10,0,8"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Discord" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Sesli/yazılı iletişim platformu."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnDiscordKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Telegram Desktop" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Çoklu cihaz destekli mesajlaşma istemcisi."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnTelegramKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="qBittorrent" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Açık kaynaklı BitTorrent istemcisi."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnQbitKur_Click"/>
+                                </Grid>
+
+                                <TextBlock Text="GELİŞTİRİCİ &amp; WINDOWS ARAÇLARI" Foreground="#FF5555" FontSize="13" FontWeight="Bold" Margin="0,10,0,8"/>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Git for Windows" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Git sürüm kontrol aracı."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnGitKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,8">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Visual Studio Code" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Hafif kod düzenleyicisi."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnVSCodeKur_Click"/>
+                                </Grid>
+                                <Grid Margin="0,0,0,14">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Microsoft PowerToys" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Microsoft üretkenlik araçları paketi."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnPowerToysKur_Click"/>
+                                </Grid>
+
+                                <!-- AYRILMIŞ İSTEĞE BAĞLI HARİCİ ARAÇLAR -->
+                                <Separator Background="#33FFFFFF" Margin="0,4,0,12"/>
+                                <TextBlock Text="İSTEĞE BAĞLI HARİCİ ARAÇLAR (SHA-256 DOĞRULAMALI)" Foreground="#FFD27D" FontSize="13" FontWeight="Bold" Margin="0,0,0,6"/>
+                                <Border Background="#18FFD27D" BorderBrush="#44FFD27D" BorderThickness="1" CornerRadius="8" Padding="10,7" Margin="0,0,0,10">
+                                    <TextBlock Foreground="#FFE8B8" FontSize="11.5" TextWrapping="Wrap"
+                                               Text="Bu bölümdeki kurulumlar çekirdek Windows ayarlarından bağımsız ve tamamen isteğe bağlıdır. Her dosya sabit GitHub sürümünden indirilir ve SHA-256 özeti eşleşmezse çalıştırılmadan silinir. Üçüncü taraf yazılımlar ilgili geliştiricileri tarafından geliştirilir."/>
+                                </Border>
+
+                                <Border Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="SplitWire-Turkey v1.5.7 (Üçüncü Taraf • DPI Aracı)" Foreground="White" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Geliştirici: cagritaskn • Kurulum sonrası açılır; DPI yöntemini SplitWire içinden siz seçersiniz." Foreground="#BBBBBB" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="KUR &amp; AÇ" Width="100" VerticalAlignment="Center" Style="{StaticResource AeroButton}"
+                                                ToolTip="Resmi GitHub sürümünü SHA-256 doğrulamasıyla indirir, onayınızla sessiz kurar ve açmayı dener."
+                                                Click="BtnSplitWireKur_Click"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Background="#1FDD73AE" BorderBrush="#448D426B" BorderThickness="1" CornerRadius="8" Padding="10,8" Margin="0,0,0,8">
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Grid.Column="0" Margin="0,0,10,0">
+                                            <TextBlock Text="✦ SoundVibe v1.0 (İsteğe Bağlı Eşlikçi Proje)" Foreground="#FFC1DD" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock Text="Geliştirici: QT-DelayLess • Frutiger Aero temalı müzik oynatıcı kurulum sihirbazı." Foreground="#DDB3CD" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <Button Grid.Column="1" Content="İNDİR &amp; KUR" Width="100" VerticalAlignment="Center" Style="{StaticResource SoundVibeButton}"
+                                                ToolTip="Resmi SoundVibe v1.0 kurulum dosyasını SHA-256 doğrulamasıyla indirir ve kurulum sihirbazını başlatır."
+                                                Click="BtnSoundVibeIndir_Click"/>
+                                    </Grid>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
 
+                    <!-- PANEL 4: LTSC MODÜLLERİ -->
                     <Grid x:Name="PanelLTSC" Visibility="Hidden">
-                        <StackPanel>
-                            <TextBlock Text="LTSC Sistem Eklentileri" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,10"/>
-                            <TextBlock Text="LTSC sürümünün eksik bıraktığı kritik bileşenleri tamamlayın." Foreground="#AAAAAA" FontSize="14" Margin="0,0,0,20"/>
-                            <ScrollViewer VerticalScrollBarVisibility="Auto" Height="480" PanningMode="VerticalOnly">
-                                <StackPanel Margin="0,0,15,0">
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Xbox Oyun Hizmetlerini Kur" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Game Pass ve Microsoft hesabı gerektiren oyunlar (Forza, Minecraft vb.) için gereken altyapıdır."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnXboxKur_Click"/>
-                                    </Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
 
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Microsoft Store'u Kur" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Desteklenen Windows LTSC sürümlerinde Microsoft Store kurulumunu başlatmayı dener."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnMsStore_Click"/>
-                                    </Grid>
-
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Modern Windows Araçları" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="LTSC'de eksik olan UWP tabanlı yeni nesil Hesap Makinesi ve Ekran Alıntısı Aracını getirir."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnModernAppsKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="HEVC / VP9 Medya Çözücüleri" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Desteklenen sistemlerde HEVC ve VP9 medya uzantılarını kurmayı dener."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnCodecKur_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="Klasik Fotoğraf Görüntüleyiciyi Aç" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Windows 7 tarzı, hızlı açılan eski orijinal görüntüleyiciyi kayıt defterinden aktif eder."/>
-                                        </StackPanel>
-                                        <Button Content="UYGULA" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnClassicPhoto_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text="DirectPlay (Eski Oyun Desteği)" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Bazı eski oyun ve uygulamaların kullandığı isteğe bağlı Windows özelliğidir."/>
-                                        </StackPanel>
-                                        <Button Content="AKTİF ET" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnDirectPlay_Click"/>
-                                    </Grid>
-                                    <Grid Margin="0,0,0,15">
-                                        <StackPanel Orientation="Horizontal">
-                                            <TextBlock Text=".NET Framework 3.5" Foreground="LightGray" FontSize="16" VerticalAlignment="Center"/>
-                                            <TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Bazı eski Windows yazılımlarının ihtiyaç duyduğu .NET Framework 3.5 özelliğini etkinleştirir."/>
-                                        </StackPanel>
-                                        <Button Content="YÜKLE" Width="90" HorizontalAlignment="Right" Style="{StaticResource AeroButton}" Click="BtnNet35_Click"/>
-                                    </Grid>
-                                </StackPanel>
-                            </ScrollViewer>
+                        <StackPanel Grid.Row="0">
+                            <TextBlock Text="LTSC Sistem Eklentileri" Foreground="White" FontSize="26" FontWeight="Bold" Margin="0,0,0,6"/>
+                            <TextBlock Text="LTSC sürümlerinde bulunmayabilen isteğe bağlı Windows bileşenlerini ekleyin." Foreground="#AAAAAA" FontSize="13" Margin="0,0,0,10"/>
                         </StackPanel>
+
+                        <Border Grid.Row="1" Background="#1688CCFF" BorderBrush="#4488CCFF" BorderThickness="1" CornerRadius="8" Padding="12,8" Margin="0,0,0,12">
+                            <TextBlock Foreground="#D6EAFF" FontSize="12" TextWrapping="Wrap"
+                                       Text="Klasik Fotoğraf Görüntüleyici ayarı uygulama içi geri alınabilir (JSON yedekli). WinGet/Store ve DISM ile kurulan bileşenler Windows Ayarları veya DISM üzerinden manuel kaldırılır."/>
+                        </Border>
+
+                        <ScrollViewer Grid.Row="2" VerticalScrollBarVisibility="Auto" PanningMode="VerticalOnly">
+                            <StackPanel Margin="0,0,14,10">
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Xbox Oyun Hizmetlerini Kur (WinGet)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Xbox ve Game Services paketlerini birbirinden bağımsız kurar. Kaldırmak için Windows Ayarları kullanılır."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnXboxKur_Click"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Microsoft Store'u Kur (wsreset -i)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Desteklenen Windows LTSC sürümlerinde Microsoft Store kurulumunu tetikler."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnMsStore_Click"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Modern Windows Araçları (Hesap Makinesi &amp; Ekran Alıntısı)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="WinGet ile Hesap Makinesi ve Ekran Alıntısı Aracı paketlerini kurar."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnModernAppsKur_Click"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="HEVC / VP9 Medya Çözücüleri (WinGet)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Desteklenen sistemlerde HEVC ve VP9 medya uzantılarını kurmayı dener."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnCodecKur_Click"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="Klasik Fotoğraf Görüntüleyiciyi Aç" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="Uygulama içi geri alınabilir (JSON yedekli). HKCR\jpegfile\shell\open\command ilişkilendirmesini günceller."/></StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                                        <Button Content="GERİ AL" Width="80" Style="{StaticResource UndoButton}" Margin="0,6,8,0" Click="BtnClassicPhotoGeriAl_Click"/>
+                                        <Button Content="UYGULA" Width="80" Style="{StaticResource AeroButton}" Click="BtnClassicPhoto_Click"/>
+                                    </StackPanel>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text="DirectPlay (Eski Oyun Desteği • DISM)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="DISM ile isteğe bağlı DirectPlay özelliğini etkinleştirir. Gerekirse yeniden başlatma ister."/></StackPanel>
+                                    <Button Grid.Column="1" Content="AKTİF ET" Width="96" Style="{StaticResource AeroButton}" Click="BtnDirectPlay_Click"/>
+                                </Grid>
+
+                                <Grid Margin="0,0,0,12">
+                                    <Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
+                                    <StackPanel Grid.Column="0" Orientation="Horizontal"><TextBlock Text=".NET Framework 3.5 (DISM)" Style="{StaticResource RowLabel}"/><TextBlock Text="❓" Style="{StaticResource InfoText}" ToolTip="DISM ile NetFx3 özelliğini etkinleştirir. İnternet bağlantısı veya kurulum medyası gerekebilir."/></StackPanel>
+                                    <Button Grid.Column="1" Content="YÜKLE" Width="96" Style="{StaticResource AeroButton}" Click="BtnNet35_Click"/>
+                                </Grid>
+                            </StackPanel>
+                        </ScrollViewer>
                     </Grid>
                 </Grid>
 
+                <!-- Alt Durum Çubuğu -->
                 <Border Grid.Row="2" Background="#1AFFFFFF" BorderBrush="#33FFFFFF" BorderThickness="0,1,0,0">
                     <Grid Margin="20,0">
                         <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <TextBlock x:Name="TxtDurum" Text="Sistem hazır. İşlem seçebilirsiniz." Foreground="#88CCFF" FontSize="14" VerticalAlignment="Center" FontWeight="SemiBold"/>
-                        <ProgressBar x:Name="DurumCubugu" Grid.Column="1" Height="4" Margin="20,0,0,0" Background="#22FFFFFF" Foreground="#00FFCC" BorderThickness="0" IsIndeterminate="True" VerticalAlignment="Center" Visibility="Hidden"/>
+                        <TextBlock x:Name="TxtDurum" Text="Sistem hazır. İşlem seçebilirsiniz." Foreground="#88CCFF" FontSize="13" VerticalAlignment="Center" FontWeight="SemiBold" TextTrimming="CharacterEllipsis"/>
+                        <ProgressBar x:Name="DurumCubugu" Grid.Column="1" Width="150" Height="4" Margin="16,0,0,0" Background="#22FFFFFF" Foreground="#00FFCC" BorderThickness="0" IsIndeterminate="True" VerticalAlignment="Center" Visibility="Hidden"/>
                     </Grid>
                 </Border>
             </Grid>
